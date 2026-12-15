@@ -1,0 +1,21 @@
+# Persona groups -> MaaS tiers
+apiVersion: user.openshift.io/v1
+kind: Group
+metadata:
+  name: @@PREFIX@@-staff          # @@DISPLAY@@ staffer: general chat model, small token budget
+  labels: {app.kubernetes.io/part-of: @@PREFIX@@}
+users: [@@ID@@-staffer]
+---
+apiVersion: user.openshift.io/v1
+kind: Group
+metadata:
+  name: @@PREFIX@@-developers     # committee app developer: agent-capable models, medium budget
+  labels: {app.kubernetes.io/part-of: @@PREFIX@@}
+users: [@@ID@@-developer]
+---
+apiVersion: user.openshift.io/v1
+kind: Group
+metadata:
+  name: @@PREFIX@@-aicoe          # AI Center of Excellence: all models incl. premium, large budget
+  labels: {app.kubernetes.io/part-of: @@PREFIX@@}
+users: [@@ID@@-aicoe]

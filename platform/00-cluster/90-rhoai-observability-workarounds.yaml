@@ -1,0 +1,43 @@
+# Workarounds so the OpenShift AI 3.4.6 observability stack (Observe & monitor -> Dashboard -> Usage) works on this cluster.
+# 1) RHOAI only admits the Perses operator from namespace openshift-cluster-observability-operator; here the
+#    Cluster Observability Operator runs in openshift-operators, so admit that namespace too.
+# 2) The secret prometheus-web-tls-ca (COO expects a Secret, RHOAI 3.4.6 creates a ConfigMap) is created by
+#    00-cluster/91-prometheus-web-tls-ca.sh because it copies cluster data (the service CA bundle).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: @@PLATFORM@@-perses-operator-access
+  namespace: redhat-ods-monitoring
+  labels: {@@PLATFORM@@/scope: cluster-infra, @@PLATFORM@@/workaround: rhoai-346-perses-netpol}
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/managed-by: perses-operator}
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels: {kubernetes.io/metadata.name: openshift-operators}
+---
+# 3) RHOAI 3.4.6 can't create its default datasource (caCert lacks a namespace under COO 1.5.3's Perses schema),
+#    so the Cluster/Models tabs show "No datasource found ... 'undefined'". Same object, valid schema.
+#    No bearer-token secret: Perses forwards the signed-in admin's token to Thanos, as for the MaaS Usage datasource.
+apiVersion: perses.dev/v1alpha2
+kind: PersesDatasource
+metadata:
+  name: cluster-prometheus-datasource
+  namespace: redhat-ods-monitoring
+  labels: {platform.opendatahub.io/part-of: monitoring, @@PLATFORM@@/scope: cluster-infra, @@PLATFORM@@/workaround: rhoai-346-cluster-datasource}
+spec:
+  client:
+    tls:
+      enable: true
+      caCert: {type: configmap, name: prometheus-web-tls-ca, namespace: redhat-ods-monitoring, certPath: service-ca.crt}
+  config:
+    default: true
+    display: {name: Cluster Prometheus, description: OpenShift Monitoring Thanos Querier - provides cluster-wide metrics}
+    plugin:
+      kind: PrometheusDatasource
+      spec:
+        proxy:
+          kind: HTTPProxy
+          spec: {url: "https://thanos-querier.openshift-monitoring.svc:9091"}

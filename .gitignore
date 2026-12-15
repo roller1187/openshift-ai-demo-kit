@@ -1,0 +1,14 @@
+# Secrets: never commit (persona passwords, DB passwords, API keys)
+.credentials
+**/.credentials
+*.htpasswd
+*.key
+*.pem
+.env
+# Rendered demos (regenerate with ./kit.sh render <customer>)
+build/
+# Local byproducts
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store

@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: @@PREFIX@@-agents
+  labels:
+    app.kubernetes.io/part-of: @@PREFIX@@
+    opendatahub.io/dashboard: "true"
+  annotations:
+    openshift.io/display-name: "@@DISPLAY@@ Demo - Agents (Llama Stack, MCP tools)"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: @@PREFIX@@-dev
+  labels:
+    app.kubernetes.io/part-of: @@PREFIX@@
+    opendatahub.io/dashboard: "true"
+  annotations:
+    openshift.io/display-name: "@@DISPLAY@@ Demo - Developer Workspace"
+---
+# Persona developer can work in the dev project and see the agents project
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: @@PREFIX@@-developers-edit
+  namespace: @@PREFIX@@-dev
+  labels: {app.kubernetes.io/part-of: @@PREFIX@@}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: edit}
+subjects:
+- {apiGroup: rbac.authorization.k8s.io, kind: Group, name: @@PREFIX@@-developers}
+- {apiGroup: rbac.authorization.k8s.io, kind: Group, name: @@PREFIX@@-aicoe}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: @@PREFIX@@-developers-view
+  namespace: @@PREFIX@@-agents
+  labels: {app.kubernetes.io/part-of: @@PREFIX@@}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: view}
+subjects:
+- {apiGroup: rbac.authorization.k8s.io, kind: Group, name: @@PREFIX@@-developers}
+- {apiGroup: rbac.authorization.k8s.io, kind: Group, name: @@PREFIX@@-aicoe}

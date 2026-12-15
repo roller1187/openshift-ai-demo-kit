@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# OpenShift AI demo kit.
+#   ./kit.sh list                      customer packs
+#   ./kit.sh render <customer>         render build/<customer>/ (platform + engine + pack)
+#   ./kit.sh test                      leak test (engine is customer-neutral) + Senate reproduction check
+#   ./kit.sh <customer> <command...>   render, then run build/<customer>/demo.sh <command...>
+#                                      e.g. ./kit.sh senate preflight
+# Persona credentials: put them in customers/<customer>/.credentials (gitignored, never committed);
+# render links them to build/<customer>/05-identity/.credentials, where demo.sh expects them.
+set -euo pipefail
+KIT="$(cd "$(dirname "$0")" && pwd)"
+render() {
+  python3 "$KIT/render.py" "$1" "$KIT/build/$1"
+  if [ -f "$KIT/customers/$1/.credentials" ]; then ln -sf "$KIT/customers/$1/.credentials" "$KIT/build/$1/05-identity/.credentials"
+  else echo "note: no customers/$1/.credentials; demo.sh persona commands need it" >&2; fi
+}
+case "${1:-}" in
+  ""|-h|--help) sed -n '2,10p' "$0" ;;
+  list) for d in "$KIT"/customers/*/; do n=$(basename "$d"); printf "%-12s %s\n" "$n" "$(awk -F= '$1=="DISPLAY"{print $2}' "$d/profile.env")"; done ;;
+  render) render "${2:?customer}" ;;
+  test) python3 "$KIT/tests/leak_test.py" && "$KIT/tests/verify_senate.sh" ;;
+  *) [ -f "$KIT/customers/$1/profile.env" ] || { echo "unknown customer or command: $1 (try ./kit.sh list)"; exit 1; }
+     c=$1; shift; render "$c" >/dev/null; exec "$KIT/build/$c/demo.sh" "$@" ;;
+esac

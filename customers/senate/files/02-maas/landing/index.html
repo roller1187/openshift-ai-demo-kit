@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Models-as-a-Service · Red Hat OpenShift AI</title>
+
+  <!-- Red Hat Design System: tokens, fonts and element styles are all served from this container (no external CDN) -->
+  <link rel="stylesheet" href="/_landing/m/@rhds/tokens/css/global.css">
+  <link rel="stylesheet" href="/_landing/m/@fontsource/red-hat-display/400.css">
+  <link rel="stylesheet" href="/_landing/m/@fontsource/red-hat-display/500.css">
+  <link rel="stylesheet" href="/_landing/m/@fontsource/red-hat-text/400.css">
+  <link rel="stylesheet" href="/_landing/m/@fontsource/red-hat-text/500.css">
+  <link rel="stylesheet" href="/_landing/m/@fontsource/red-hat-mono/400.css">
+  <link rel="stylesheet" href="/_landing/m/@rhds/elements/elements/rh-table/rh-table-lightdom.css">
+  <link rel="stylesheet" href="/_landing/m/@rhds/elements/elements/rh-code-block/rh-code-block-lightdom.css">
+  <link rel="stylesheet" href="/_landing/m/@rhds/elements/elements/rh-footer/rh-footer-universal-lightdom.css">
+  <link rel="stylesheet" href="/_landing/m/@rhds/elements/elements/rh-footer/rh-footer-lightdom-undefined.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "@rhds/elements/": "/_landing/m/@rhds/elements/elements/",
+      "@rhds/elements/lib/": "/_landing/m/@rhds/elements/lib/",
+      "@rhds/icons": "/_landing/m/@rhds/icons/icons.js",
+      "@rhds/icons/": "/_landing/m/@rhds/icons/",
+      "@rhds/tokens/media.js": "/_landing/m/@rhds/tokens/js/media.js",
+      "@rhds/tokens/": "/_landing/m/@rhds/tokens/",
+      "@patternfly/pfe-core": "/_landing/m/@patternfly/pfe-core/core.js",
+      "@patternfly/pfe-core/": "/_landing/m/@patternfly/pfe-core/",
+      "@lit/context": "/_landing/m/@lit/context/index.js",
+      "@lit/reactive-element": "/_landing/m/@lit/reactive-element/reactive-element.js",
+      "@lit/reactive-element/": "/_landing/m/@lit/reactive-element/",
+      "lit": "/_landing/m/lit/index.js",
+      "lit/": "/_landing/m/lit/",
+      "lit-element/lit-element.js": "/_landing/m/lit-element/lit-element.js",
+      "lit-element/": "/_landing/m/lit-element/",
+      "lit-html": "/_landing/m/lit-html/lit-html.js",
+      "lit-html/": "/_landing/m/lit-html/",
+      "tslib": "/_landing/m/tslib/tslib.es6.mjs",
+      "prism-esm": "/_landing/m/prism-esm/prism.js",
+      "prism-esm/": "/_landing/m/prism-esm/"
+    }
+  }
+  </script>
+  <script type="module">
+    import '@rhds/elements/rh-surface/rh-surface.js';
+    import '@rhds/elements/rh-cta/rh-cta.js';
+    import '@rhds/elements/rh-card/rh-card.js';
+    import '@rhds/elements/rh-table/rh-table.js';
+    import '@rhds/elements/rh-tag/rh-tag.js';
+    import '@rhds/elements/rh-tabs/rh-tabs.js';
+    import '@rhds/elements/rh-code-block/rh-code-block.js';
+    import '@rhds/elements/rh-alert/rh-alert.js';
+    import '@rhds/elements/rh-footer/rh-footer-universal.js';
+  </script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: var(--rh-font-family-body-text);
+      color: var(--rh-color-text-primary);
+      background: var(--rh-color-surface-lightest);
+    }
+    .container { max-width: 1140px; margin-inline: auto; padding-inline: var(--rh-space-2xl); }
+    h1, h2, h3 { font-family: var(--rh-font-family-heading); font-weight: var(--rh-font-weight-heading-medium); }
+    code { font-family: var(--rh-font-family-code); }
+
+    .masthead { padding-block: var(--rh-space-4xl) var(--rh-space-3xl); border-block-end: var(--rh-border-width-lg) solid var(--rh-color-brand-red); }
+    .masthead .eyebrow { margin: 0; text-transform: uppercase; letter-spacing: .08em; font-size: var(--rh-font-size-body-text-sm); color: var(--rh-color-text-secondary); }
+    .masthead h1 { font-size: var(--rh-font-size-heading-xl); margin-block: var(--rh-space-sm) var(--rh-space-md); }
+    .masthead p.lede { font-size: var(--rh-font-size-body-text-lg); max-width: 60ch; margin-block-end: var(--rh-space-xl); }
+    .ctas { display: flex; gap: var(--rh-space-lg); flex-wrap: wrap; }
+
+    section { padding-block: var(--rh-space-3xl) 0; }
+    section h2 { font-size: var(--rh-font-size-heading-md); margin-block: 0 var(--rh-space-lg); }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--rh-space-xl); }
+    .steps h3 { margin: 0; font-size: var(--rh-font-size-heading-xs); }
+    .muted { color: var(--rh-color-text-secondary); }
+    td.center, th.center { text-align: center; }
+    rh-alert { margin-block-start: var(--rh-space-xl); }
+    rh-footer-universal { margin-block-start: var(--rh-space-4xl); }
+    .nav { display: flex; gap: var(--rh-space-xl); margin-block-end: var(--rh-space-lg); }
+    .nav a { color: var(--rh-color-text-primary); text-decoration: none; } .nav a[aria-current] { border-block-end: 2px solid var(--rh-color-brand-red); }
+    .tiers-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--rh-space-lg); flex-wrap: wrap; margin-block-end: var(--rh-space-lg); }
+    .tiers-head h2 { margin: 0; }
+    .seg { display: inline-flex; border: var(--rh-border-width-sm) solid var(--rh-color-border-subtle); border-radius: var(--rh-border-radius-pill, 64px); padding: 3px; background: var(--rh-color-surface-lighter); }
+    .seg button { font: inherit; font-size: var(--rh-font-size-body-text-sm); border: 0; background: none; color: var(--rh-color-text-primary); padding: var(--rh-space-xs) var(--rh-space-lg); border-radius: var(--rh-border-radius-pill, 64px); cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--rh-color-text-primary); color: var(--rh-color-text-primary-on-dark, #fff); }
+    .seg button:focus-visible { outline: 2px solid var(--rh-color-interactive-blue-darker); outline-offset: 2px; }
+    #tiers-table .flip { display: inline-grid; perspective: 600px; }
+    #tiers-table .face { grid-area: 1 / 1; backface-visibility: hidden; transition: transform .45s cubic-bezier(.4,.2,.2,1); transition-delay: calc(var(--i) * 35ms); }
+    #tiers-table .back { transform: rotateX(180deg); }
+    #tiers-table.access .front { transform: rotateX(-180deg); }
+    #tiers-table.access .back { transform: rotateX(0); }
+    td.center .flip { justify-items: center; }
+    .st { display: inline-block; font-family: var(--rh-font-family-code); font-size: var(--rh-font-size-body-text-sm); font-weight: var(--rh-font-weight-body-text-medium); padding: 1px var(--rh-space-sm); border-radius: var(--rh-border-radius-default); white-space: nowrap; }
+    .st.ok { color: var(--rh-color-green-70, #204d00); background: var(--rh-color-green-10, #e9f7df); }
+    .st.no { color: var(--rh-color-red-70, #5f0000); background: var(--rh-color-red-10, #fce3e3); }
+    .tiers-note { margin-block: var(--rh-space-md) 0; font-size: var(--rh-font-size-body-text-sm); }
+    @media (prefers-reduced-motion: reduce) { #tiers-table .face { transition: none; } }
+  </style>
+</head>
+<body>
+
+  <rh-surface color-palette="darkest">
+    <header class="masthead">
+      <div class="container">
+        <nav class="nav" aria-label="Site"><a href="/" aria-current="page">Overview</a><a href="/labs.html">Labs</a></nav>
+        <p class="eyebrow">Red Hat OpenShift AI · Senate demo environment</p>
+        <h1>Models-as-a-Service</h1>
+        <p class="lede">Governed, on-cluster generative AI. Models are served once on shared GPUs; every office gets personal API keys, the right models for its tier, and a fair token budget.</p>
+        <div class="ctas">
+          <rh-cta variant="primary"><a href="https://rh-ai.apps.aromerot.redhat-openshift.com">Open the OpenShift AI dashboard</a></rh-cta>
+          <rh-cta><a href="#quick-start">Quick start</a></rh-cta>
+        </div>
+      </div>
+    </header>
+  </rh-surface>
+
+  <main class="container">
+
+    <section aria-labelledby="how">
+      <h2 id="how">How it works</h2>
+      <div class="steps">
+        <rh-card>
+          <h3 slot="header">1 · Get a key</h3>
+          <p>Sign in to the OpenShift AI dashboard and open <strong>Gen AI studio → API keys</strong>. Keys are personal, tied to your subscription tier, and revocable.</p>
+        </rh-card>
+        <rh-card>
+          <h3 slot="header">2 · Pick a model</h3>
+          <p>Every model is an <strong>OpenAI-compatible</strong> endpoint. Use any OpenAI SDK, LangChain, LlamaIndex or IDE assistant unchanged.</p>
+        </rh-card>
+        <rh-card>
+          <h3 slot="header">3 · Build</h3>
+          <p>Agents, MCP tools and RAG run on <strong>Llama Stack</strong> in your project. Prompts and data never leave the cluster.</p>
+        </rh-card>
+      </div>
+    </section>
+
+    <section aria-labelledby="catalog">
+      <h2 id="catalog">Model catalog</h2>
+      <rh-table>
+        <table>
+          <thead>
+            <tr><th scope="col">Model</th><th scope="col">Endpoint (append <code>/v1/chat/completions</code>)</th><th scope="col">Good for</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Granite 3.3 8B Instruct <rh-tag compact color="red">IBM Granite</rh-tag></td><td><code>/senate-demo-models/granite-3-3-8b-instruct</code></td><td>Drafting, summarization, Q&amp;A</td></tr>
+            <tr><td>Granite 4.0 H Tiny <rh-tag compact color="red">IBM Granite</rh-tag></td><td><code>/senate-demo-models/granite-4-0-h-tiny</code></td><td>Fast, efficient general tasks</td></tr>
+            <tr><td>gpt-oss 20B <rh-tag compact color="purple">Agents</rh-tag></td><td><code>/senate-demo-models/gpt-oss-20b</code></td><td>Reasoning and tool-calling agents</td></tr>
+            <tr><td>Qwen3 Coder Next <rh-tag compact color="teal">Code</rh-tag></td><td><code>/demo-models/qwen3-coder-next-nvfp4</code></td><td>Code generation and review</td></tr>
+            <tr><td>Granite Guardian 3.2 5B <rh-tag compact color="orange">Guardrails</rh-tag></td><td><code>/senate-demo-models/granite-guardian-3-2-5b</code></td><td>Harm and risk detection</td></tr>
+          </tbody>
+        </table>
+      </rh-table>
+    </section>
+
+    <section aria-labelledby="tiers-h" id="tiers">
+      <div class="tiers-head">
+        <h2 id="tiers-h">Subscription tiers <span class="muted" id="tiers-unit">(tokens per minute)</span></h2>
+        <div class="seg" role="group" aria-label="Show">
+          <button type="button" aria-pressed="true" data-view="budgets">Token budgets</button>
+          <button type="button" aria-pressed="false" data-view="access">Access control</button>
+        </div>
+      </div>
+      <rh-table>
+        <table id="tiers-table">
+          <thead>
+            <tr><th scope="col"><span id="tiers-col">Tier</span></th><th scope="col" class="center">Granite 8B</th><th scope="col" class="center">Granite 4 Tiny</th><th scope="col" class="center">gpt-oss 20B</th><th scope="col" class="center">Qwen3 Coder</th><th scope="col" class="center">Guardian</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="flip" style="--i:0"><span class="face front">Senate Staff <rh-tag compact>Basic</rh-tag></span><span class="face back" aria-hidden="true"><code>senate-staffer</code></span></span></td><td class="center"><span class="flip" style="--i:1"><span class="face front">5K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:2"><span class="face front muted">–</span><span class="face back" aria-hidden="true"><span class="st no">✘ 403</span></span></span></td><td class="center"><span class="flip" style="--i:3"><span class="face front muted">–</span><span class="face back" aria-hidden="true"><span class="st no">✘ 403</span></span></span></td><td class="center"><span class="flip" style="--i:4"><span class="face front muted">–</span><span class="face back" aria-hidden="true"><span class="st no">✘ 403</span></span></span></td><td class="center"><span class="flip" style="--i:5"><span class="face front muted">–</span><span class="face back" aria-hidden="true"><span class="st no">✘ 403</span></span></span></td></tr>
+            <tr><td><span class="flip" style="--i:6"><span class="face front">Committee Developers <rh-tag compact color="blue">Standard</rh-tag></span><span class="face back" aria-hidden="true"><code>senate-developer</code></span></span></td><td class="center"><span class="flip" style="--i:7"><span class="face front">50K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:8"><span class="face front">50K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:9"><span class="face front">250K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:10"><span class="face front">20K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:11"><span class="face front muted">–</span><span class="face back" aria-hidden="true"><span class="st no">✘ 403</span></span></span></td></tr>
+            <tr><td><span class="flip" style="--i:12"><span class="face front">AI Center of Excellence <rh-tag compact color="purple">Premium</rh-tag></span><span class="face back" aria-hidden="true"><code>senate-aicoe</code></span></span></td><td class="center"><span class="flip" style="--i:13"><span class="face front">500K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:14"><span class="face front">500K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:15"><span class="face front">500K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:16"><span class="face front">500K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:17"><span class="face front">500K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td></tr>
+          </tbody>
+        </table>
+      </rh-table>
+      <p class="muted tiers-note" id="tiers-note" hidden>What the gateway returns when each persona calls each model with their own API key (<code>./demo.sh matrix</code>). A 403 is decided at the gateway: the request never reaches a GPU.</p>
+    </section>
+
+    <section aria-labelledby="quick-start" id="quick-start">
+      <h2>Quick start</h2>
+      <rh-tabs>
+        <rh-tab slot="tab">curl</rh-tab>
+        <rh-tab-panel>
+          <rh-code-block highlighting="client" language="bash" full-height>
+            <script type="text/plain">export MAAS_API_KEY=sk-oai-...   # from Gen AI studio → API keys
+
+# What can I use?
+curl -s https://maas.apps.aromerot.redhat-openshift.com/v1/models \
+  -H "Authorization: Bearer $MAAS_API_KEY"
+
+# Chat
+curl -s https://maas.apps.aromerot.redhat-openshift.com/senate-demo-models/granite-3-3-8b-instruct/v1/chat/completions \
+  -H "Authorization: Bearer $MAAS_API_KEY" -H "Content-Type: application/json" \
+  -d '{"model":"granite-3-3-8b-instruct","messages":[{"role":"user","content":"What is a cloture vote?"}]}'</script>
+          </rh-code-block>
+        </rh-tab-panel>
+        <rh-tab slot="tab">Python</rh-tab>
+        <rh-tab-panel>
+          <rh-code-block highlighting="prerendered" language="python" line-numbers="hidden" full-height>
+            <script type="text/plain">from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://maas.apps.aromerot.redhat-openshift.com/senate-demo-models/gpt-oss-20b/v1",
+    api_key=MAAS_API_KEY,
+)
+resp = client.chat.completions.create(
+    model="gpt-oss-20b",
+    messages=[{"role": "user", "content": "Summarize the Senate cloture rule."}],
+)
+print(resp.choices[0].message.content)</script>
+          </rh-code-block>
+        </rh-tab-panel>
+        <rh-tab slot="tab">Agents (Llama Stack)</rh-tab>
+        <rh-tab-panel>
+          <rh-code-block highlighting="prerendered" language="python" line-numbers="hidden" full-height>
+            <script type="text/plain">import json
+from openai import OpenAI
+
+agent = OpenAI(
+    base_url="http://senate-llama-stack-service.senate-demo-agents.svc.cluster.local:8321/v1",
+    api_key="not-used",
+    default_headers={"X-LlamaStack-Provider-Data": json.dumps({"vllm_api_token": MAAS_API_KEY})},
+)
+r = agent.responses.create(
+    model="maas-gpt-oss-20b/gpt-oss-20b",
+    input="Which Senate committee hearings are scheduled this week?",
+    tools=[{"type": "mcp", "server_label": "senate", "require_approval": "never",
+            "server_url": "http://mcp-senate-data.senate-demo-agents.svc.cluster.local:8000/mcp"}],
+)
+print(r.output_text)</script>
+          </rh-code-block>
+        </rh-tab-panel>
+      </rh-tabs>
+
+      <rh-alert state="info">
+        <h3 slot="header">Response codes</h3>
+        <p><strong>401</strong> missing or invalid key · <strong>403</strong> model not in your tier · <strong>429</strong> tier token budget exhausted (resets every minute).</p>
+      </rh-alert>
+    </section>
+  </main>
+
+  <rh-footer-universal>
+    <h3 slot="links-primary" hidden>Red Hat legal and privacy links</h3>
+    <ul slot="links-primary">
+      <li><a href="https://www.redhat.com/en/technologies/cloud-computing/openshift/openshift-ai">Red Hat OpenShift AI</a></li>
+      <li><a href="https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed">Documentation</a></li>
+      <li><a href="https://ux.redhat.com/">Red Hat Design System</a></li>
+    </ul>
+    <rh-footer-copyright slot="links-secondary"></rh-footer-copyright>
+  </rh-footer-universal>
+
+  <script>
+    // Subscription tiers: flip every cell between token budgets and the access matrix (./demo.sh matrix).
+    document.querySelectorAll('#tiers .seg button').forEach(btn => btn.addEventListener('click', () => {
+      const access = btn.dataset.view === 'access';
+      document.querySelectorAll('#tiers .seg button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      document.getElementById('tiers-table').classList.toggle('access', access);
+      document.querySelectorAll('#tiers-table .front').forEach(e => e.setAttribute('aria-hidden', String(access)));
+      document.querySelectorAll('#tiers-table .back').forEach(e => e.setAttribute('aria-hidden', String(!access)));
+      document.getElementById('tiers-unit').textContent = access ? '(HTTP status per persona)' : '(tokens per minute)';
+      document.getElementById('tiers-col').textContent = access ? 'Persona' : 'Tier';
+      document.getElementById('tiers-note').hidden = !access;
+    }));
+    // Deep link: /#access opens the tiers table already flipped to the access matrix.
+    if (location.hash === '#access') {
+      document.querySelector('#tiers .seg button[data-view="access"]').click();
+      document.getElementById('tiers').scrollIntoView();
+    }
+  </script>
+</body>
+</html>
