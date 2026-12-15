@@ -118,11 +118,12 @@ models, GPUs, login provider and landing site.
 `demo.sh reset` only touches its own pack's namespaces, personas, API keys and tiers (subscription and access-policy
 names carry the pack's prefix).
 
-## Cluster window: move aromerot to this layout (once, between demos)
+## Cluster window: move a cluster from the delivered Senate layout (done on aromerot 2026-12-15)
 
-The cluster still runs the delivered layout (models in `senate-demo-models`, login provider `senate-demo`, landing
-page at `/`). Until this window is done, **don't run this branch's `demo.sh` against the cluster** (reset re-applies
-tiers that point at `ai-demo-models`). Senate is down ~30 min; GPU MachineSets and EC2 instances are untouched.
+For reference: what moved aromerot from the delivered layout (models in `senate-demo-models`, login provider
+`senate-demo`, landing page at `/`) to this one. Senate was down ~30 min; GPU MachineSets and EC2 instances untouched.
+Pin the cluster first (`export KUBECONFIG=<file from oc config view --minify --flatten --context=...>`):
+`demo.sh` uses plain `oc`, and a context switch in another terminal would send the rest elsewhere.
 
 ```bash
 ./kit.sh render senate && cd build/senate
@@ -130,10 +131,14 @@ tiers that point at `ai-demo-models`). Senate is down ~30 min; GPU MachineSets a
 oc delete llminferenceservice,maasmodelref --all -n senate-demo-models
 oc apply -f 02-maas/40-ai-demo-models.yaml          # wait: oc get llminferenceservice -n ai-demo-models (Ready, ~15 min)
 oc apply -f 02-maas/50-maas-tiers.yaml
-oc apply -f 03-agents/llama-stack-config.yaml && oc rollout restart deploy -n senate-demo-agents -l app.kubernetes.io/instance=senate-llama-stack
+oc create configmap senate-llama-stack-config -n senate-demo-agents --from-file=config.yaml=03-agents/llama-stack-config.yaml \
+  --dry-run=client -o yaml | oc label --local -f - app.kubernetes.io/part-of=senate-demo -o yaml | oc apply -f -
+oc rollout restart deploy/senate-llama-stack -n senate-demo-agents
 oc delete llamastackdistribution lsd-genai-playground -n senate-demo-staff; oc delete llamastackdistribution lsd-genai-playground -n senate-demo-dev
 ./demo.sh playgrounds
-#    sandbox: rebuild the agent image, re-import the provider profile, recreate senate-agent (06-sandbox/README.md)
+#    sandbox: oc start-build senate-sandbox-agent -n openshell --from-dir=06-sandbox/agent --wait; then
+#    `openshell profile export senate-maas`, change the path, `openshell profile update -f <file> senate-maas`
+#    (update needs the exported resource_version); delete and recreate senate-agent from the new image digest
 oc delete ns senate-demo-models
 # 2. Login provider -> demo-users (passwords unchanged)
 #    platform step: 05-identity/oauth-idp-patch.md, then
@@ -142,14 +147,14 @@ oc get co authentication -w                          # until Progressing=False
 ./demo.sh migrate-login                              # removes the senate-demo provider and the old identities
 # 3. Landing site: / shared, /senate/ and /senate/labs
 oc apply -f 02-maas/60-maas-landing.yaml -f 02-maas/65-landing-route.yaml
-(cd ../.. && ./kit.sh landing) && oc start-build maas-landing -n senate-demo --from-dir=../_landing --follow
+(cd ../.. && ./kit.sh landing) && oc start-build maas-landing -n senate-demo --from-dir=../_landing --wait
+oc rollout restart deploy/maas-landing -n senate-demo   # the deployment doesn't roll on a new build by itself
 G=https://maas.apps.aromerot.redhat-openshift.com; for u in / /senate /senate/ /senate/labs /ai-demo-models/gpt-oss-20b/v1/models; do
   curl -s -o /dev/null -w "%{http_code} $u\n" $G$u; done      # expect 200 301 200 200 401
 # 4. Verify
 ./demo.sh reset -y                                   # ends with preflight: READY FOR DEMO; then a dry run
 ```
 Rollback: `senate-demo` repo at `c64f4dd` holds the old manifests (models, provider patch, landing).
-Then merge this branch to `main`.
 
 ## Source of truth
 

@@ -9,8 +9,9 @@ COPY package.json .
 RUN npm install --omit=dev --no-audit --no-fund
 # syntax-highlight languages rh-code-block can't do client-side (Python) at build time
 COPY prerender.mjs ./
-COPY site/ site/
-RUN find site -name index.html -exec node prerender.mjs {} {} \;
+COPY --chown=1001:0 site/ site/
+# fail the build if any page can't be prerendered (find -exec would hide the error)
+RUN set -e; for f in $(find site -name index.html); do node prerender.mjs "$f" "$f"; done
 
 FROM registry.access.redhat.com/ubi9/nginx-124:latest
 COPY nginx-mjs.conf /opt/app-root/etc/nginx.default.d/mjs.conf
