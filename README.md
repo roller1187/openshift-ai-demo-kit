@@ -98,6 +98,21 @@ Packs get their own namespaces, personas, tiers, Llama Stack, workbench and sand
 `demo.sh reset` only touches its own pack's namespaces, personas, API keys and tiers (subscription and access-policy
 names carry the pack's prefix).
 
+## Planned: neutral models namespace (do with the first non-Senate pack, ORNL)
+
+Customers see the models namespace in endpoint URLs (`maas.apps.../senate-demo-models/<model>/v1`), the dashboard
+("Senate Demo - Models") and Act 1a. Before the first non-Senate demo:
+
+1. Split `platform.env`: a models-namespace token (new value `ai-demo-models`; not `demo-models`, which belongs to
+   Qwen3 and is off limits) separate from the GPU MachineSet prefix (stays `senate-demo`).
+2. Redeploy the senate-demo models into `ai-demo-models` on the **same GPU nodes** (~20-30 min), update everything
+   that references them (MaaS model refs, tiers and access policies, Llama Stack config, landing page, notebooks,
+   demo.sh) by re-rendering, then preflight and a dry run. Between demos only.
+3. **Leave the GPU MachineSets and EC2 instances alone.** Their names aren't customer-visible, and OpenShift can't
+   rename a MachineSet: new names mean new instances, and L40S capacity is scarce.
+
+Side effect: the Senate demo's URLs change too (slides or screenshots showing `/senate-demo-models/` need updating).
+
 ## Source of truth
 
 **Make changes here, in the kit.** The `senate-demo` repo is frozen at `c64f4dd` as the record of what was demoed;
