@@ -13,6 +13,8 @@
 #   ./demo.sh sandbox-logs               the sandbox's OCSF audit events (ALLOWED / DENIED decisions)
 #   ./demo.sh playgrounds                create the Gen AI studio playgrounds for @@ID@@-staffer and @@ID@@-developer if missing
 #   ./demo.sh chargeback [window]        bill per cost center / user / model from the gateway's token counters (default 1h)
+#   ./demo.sh register-mcp               add this pack's MCP server to the dashboard catalog (other packs' entries stay)
+#   ./demo.sh unregister-mcp             remove only this pack's entry from the dashboard catalog
 #
 # Helper commands (preflight/ask/burst/matrix) clean up after themselves: their throwaway API keys and
 # persona logins are deleted on exit. Only `key` leaves a key behind, because you asked for one.
@@ -84,7 +86,7 @@ case "${1:-}" in
       [ "$(oc get llamastackdistribution lsd-genai-playground -n $ns -o jsonpath='{.status.phase}' 2>/dev/null)" = Ready ] && ok "Playground in $ns" || bad "Playground in $ns (./demo.sh playgrounds)"
     done
     oc get configmap gen-ai-aa-mcp-servers -n redhat-ods-applications -o jsonpath='{.data.@@ID@@-data}' 2>/dev/null | grep -q mcp-@@ID@@-data \
-      && ok "MCP catalog lists @@ID@@-data" || bad "MCP catalog entry missing (oc apply -f 03-agents/30-mcp-dashboard-registry.yaml)"
+      && ok "MCP catalog lists @@ID@@-data" || bad "MCP catalog entry missing (./demo.sh register-mcp)"
     exp=$(oc get secret router-certs -n openshift-ingress -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -enddate | cut -d= -f2); echo "  ℹ wildcard TLS cert expires: $exp"
     echo "Smoke test (developer → gpt-oss-20b):"; k=$(mint_key @@ID@@-developer 1); c=$(chat "$k" gpt-oss-20b "Reply with OK" 20)
     [ "$c" = 200 ] && ok "inference 200" || bad "inference $c: $(head -c 200 $LAST)"
@@ -208,6 +210,15 @@ for kind in ("vector_stores", "files"):
   chargeback)
     THANOS=$(oc get route thanos-querier -n openshift-monitoring -o jsonpath='{.spec.host}') TOKEN=$(oc whoami -t) \
       RATES="$DIR/02-maas/rate-card.tsv" CSV=/tmp/@@ID@@-chargeback.csv python3 "$DIR/02-maas/chargeback.py" "${2:-1h}" ;;
+  register-mcp)
+    # The catalog (gen-ai-aa-mcp-servers) is one ConfigMap shared by every pack on the cluster. Server-side apply
+    # with a per-pack field manager owns only this pack's key; a plain `oc apply` could delete other packs' entries.
+    oc apply --server-side --force-conflicts --field-manager=@@PREFIX@@ -f "$DIR/03-agents/30-mcp-dashboard-registry.yaml"
+    echo "catalog entries: $(oc get configmap gen-ai-aa-mcp-servers -n redhat-ods-applications -o jsonpath='{.data}' | jq -r 'keys | join(", ")')" ;;
+  unregister-mcp)
+    if oc get configmap gen-ai-aa-mcp-servers -n redhat-ods-applications -o jsonpath='{.data}' | jq -e 'has("@@ID@@-data")' >/dev/null; then
+      oc patch configmap gen-ai-aa-mcp-servers -n redhat-ods-applications --type json -p '[{"op":"remove","path":"/data/@@ID@@-data"}]'
+    else echo "@@ID@@-data is not in the catalog"; fi ;;
   playgrounds)
     # Same call the dashboard's "Create playground" makes, as the persona (MaaS models of their tier only).
     mkpg() { # persona namespace models...

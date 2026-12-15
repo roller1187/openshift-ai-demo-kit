@@ -29,11 +29,11 @@ def fill(text, vals, where):
     return TOKEN.sub(sub, text)
 
 
-def render(cid, out):
+def render(cid, out, overrides=None):
     pack = os.path.join(KIT, "customers", cid)
     if not os.path.isfile(os.path.join(pack, "profile.env")):
         sys.exit(f"no customer pack: customers/{cid}/profile.env")
-    vals = {**load_env(os.path.join(KIT, "platform.env")), **load_env(os.path.join(pack, "profile.env"))}
+    vals = {**load_env(os.path.join(KIT, "platform.env")), **load_env(os.path.join(pack, "profile.env")), **(overrides or {})}
     if os.path.exists(out):
         shutil.rmtree(out)
     written = {}

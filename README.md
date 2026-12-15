@@ -26,10 +26,13 @@ contents and paths. Pack files are copied verbatim and may override a template a
 ## Commands
 
 ```bash
-./kit.sh list                  # customer packs
-./kit.sh render senate         # -> build/senate/
-./kit.sh senate preflight      # render, then run build/senate/demo.sh preflight
-./kit.sh test                  # leak test + Senate reproduction check
+./kit.sh list                       # customer packs
+./kit.sh new ornl "ORNL"            # scaffold customers/ornl/ from the Senate pack (see its TODO.md)
+./kit.sh render senate              # -> build/senate/
+./kit.sh senate preflight           # render, then run build/senate/demo.sh preflight
+./kit.sh test                       # leak test + snapshot check + scaffold test (CI runs this on every push)
+./kit.sh snapshot senate            # record an intended change to the Senate render
+./kit.sh compare-delivered          # report: Senate pack vs the delivered senate-demo repo
 ```
 
 Persona credentials live in `customers/<id>/.credentials` (gitignored, never committed). `render` links them to
@@ -54,38 +57,51 @@ means migrating the running models and MaaS database, not editing a file.
 
 ## Guarantees (tests)
 
-- **`tests/verify_senate.sh`** renders the Senate pack and diffs it against the `senate-demo` repo
-  (`git archive HEAD`, read-only). It must be identical: every file, contents and executable bits.
+`./kit.sh test` runs all three; GitHub Actions runs it on every push and pull request (`.github/workflows/test.yml`).
+None of them touch a cluster.
+
 - **`tests/leak_test.py`** renders a fake `acme` customer (`tests/fixtures/acme`) and fails if any file
   rendered from `engine/` still names the Senate. Shared-platform names are allowed.
+- **`tests/snapshot.py check`** re-renders every pack that has a snapshot (`tests/snapshots/<id>.sha256`: sha256
+  and exec bit per file) and fails on any difference. When a change is intended, run `./kit.sh snapshot <id>` and
+  commit the snapshot with it, so the change is visible in review.
+- **`tests/scaffold_test.py`** scaffolds a throwaway pack, renders it, and checks the engine and the pack agree on
+  names (notebook, MCP server and catalog key, sandbox policy, `<ID>_MCP_URL`).
 
-## Adding a customer (manual for now)
+`./kit.sh compare-delivered` is a report, not a test: how the Senate pack differs from the delivered `senate-demo`
+(commit `c64f4dd`). At the kit's first commit it was identical.
 
-1. `mkdir -p customers/<id>/files` and write `customers/<id>/profile.env` (copy Senate's, change every value).
-2. Copy `customers/senate/files/` as the starting point and rewrite the story:
-   - `03-agents/mcp-<id>-data/` and its manifests: an MCP server over the customer's **public** data
-   - `04-dev/build_notebook.py` / `.ipynb`: RAG document and agent questions
-   - `06-sandbox/agent/agent.py`, `06-sandbox/<id>-agent-policy.yaml`: the allowed egress hosts
-   - `02-maas/landing/index.html`, `02-maas/rate-card.tsv`
-   - `presenter/flow.py` (generates the lab guide and speaker notes), `DEMO-SCRIPT.md`, `README.md`
-3. Pack file names must match the engine's names for that customer (e.g. `mcp-<id>-data`, `<id>-agent-lab.ipynb`).
-4. `./kit.sh render <id>`, then `grep -ri senate build/<id>` to find leftovers, then a dry run on the cluster.
+## Adding a customer
+
+`./kit.sh new <id> "<Display>"` copies the Senate pack to `customers/<id>/` with all *names* already renamed
+(`<id>-demo-*` namespaces, `<id>-staffer`, `mcp-<id>-data`, `<ID>_MCP_URL`, file names) and writes
+`customers/<id>/TODO.md`: every file that still mentions the Senate, grouped by what to rewrite:
+
+- `03-agents/mcp-<id>-data/` and its manifests: an MCP server over the customer's **public** data
+- `04-dev/build_notebook.py` / `.ipynb`: RAG document and agent questions
+- `06-sandbox/agent/agent.py`, `06-sandbox/<id>-agent-policy.yaml`: the allowed egress hosts
+- `02-maas/landing/index.html`, `02-maas/rate-card.tsv`
+- `presenter/flow.py` (generates the lab guide and speaker notes), `DEMO-SCRIPT.md`, `README.md`
+
+Then `./kit.sh render <id>`, `grep -rni senate build/<id>` for leftovers, `./kit.sh snapshot <id>`, and a dry run.
 
 ## Known limits: several packs on one cluster
 
 Packs get their own namespaces, personas, tiers, Llama Stack, workbench and sandbox, and share the models and GPUs.
-Two things are still cluster-wide singletons:
-
-- **The MaaS landing site** (`maas.apps.<cluster>/`) serves one pack's `index.html`/`labs.html` at a time.
-- **The dashboard MCP catalog** (`gen-ai-aa-mcp-servers` in `redhat-ods-applications`): each pack's
-  `30-mcp-dashboard-registry.yaml` applies the whole ConfigMap, so the last pack applied wins. Merge entries
-  (e.g. `oc patch`) before running two packs side by side.
+- **The MaaS landing site** (`maas.apps.<cluster>/`) is still a singleton: it serves one pack's
+  `index.html`/`labs.html` at a time.
+- **The dashboard MCP catalog** (`gen-ai-aa-mcp-servers` in `redhat-ods-applications`) is shared safely:
+  `./demo.sh register-mcp` uses server-side apply with a per-pack field manager, so each pack owns only its own
+  entry (`<id>-data`), and `unregister-mcp` removes only that entry. Never `oc apply -f` the registry file
+  client-side or delete the ConfigMap: a client-side apply from one pack can drop another pack's entry.
 
 `demo.sh reset` only touches its own pack's namespaces, personas, API keys and tiers (subscription and access-policy
 names carry the pack's prefix).
 
-## Relationship to senate-demo
+## Source of truth
 
-The `senate-demo` repo is frozen as the record of the delivered demo and stays the source of truth for now.
-The kit's Senate pack is generated from it and verified against it; nothing here deploys or changes the cluster
-unless you run `demo.sh` from `build/<id>/` yourself.
+**Make changes here, in the kit.** The `senate-demo` repo is frozen at `c64f4dd` as the record of what was demoed;
+don't change it. The kit's Senate pack started as an exact copy of it (`./kit.sh compare-delivered` shows what has
+changed since). Persona credentials: the copy in `customers/senate/.credentials` is the one to maintain.
+
+Nothing in the kit deploys or changes a cluster unless you run `demo.sh` from `build/<id>/` (or `./kit.sh <id> ...`).
