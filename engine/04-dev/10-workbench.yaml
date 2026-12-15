@@ -1,4 +1,4 @@
-# Developer workbench (Jupyter, CPU) for the @@ID@@-developer persona
+# Developer workbench (Jupyter, CPU) for the @@ID@@-@@STANDARD_ROLE@@ persona
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -20,7 +20,7 @@ metadata:
     app.kubernetes.io/part-of: @@PREFIX@@
     opendatahub.io/dashboard: "true"
     opendatahub.io/odh-managed: "true"
-    opendatahub.io/user: @@ID@@-developer
+    opendatahub.io/user: @@ID@@-@@STANDARD_ROLE@@
   annotations:
     openshift.io/display-name: "@@DISPLAY@@ Agent Lab"
     openshift.io/description: "Build agents with Llama Stack + MCP tools on OpenShift AI MaaS"
@@ -28,7 +28,7 @@ metadata:
     notebooks.opendatahub.io/last-image-selection: "s2i-generic-data-science-notebook:3.4"
     notebooks.opendatahub.io/last-size-selection: "Small"
     opendatahub.io/image-display-name: "Jupyter | Data Science | CPU | Python 3.12"
-    opendatahub.io/username: @@ID@@-developer
+    opendatahub.io/username: @@ID@@-@@STANDARD_ROLE@@
     opendatahub.io/workbench-image-namespace: redhat-ods-applications
 spec:
   template:

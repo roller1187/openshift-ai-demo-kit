@@ -1,11 +1,16 @@
+# MaaS landing site, assembled by `./kit.sh landing` (build/_landing/):
+#   site/index.html              shared MaaS landing page (platform/02-maas/landing/root/)
+#   site/<id>/index.html         each pack's landing page    -> /<id>/
+#   site/<id>/labs.html          each pack's lab guide        -> /<id>/labs
 # Build: install Red Hat Design System packages; serve them locally (works disconnected / air-gapped)
 FROM registry.access.redhat.com/ubi9/nodejs-22:latest AS deps
 WORKDIR /opt/app-root/src
 COPY package.json .
 RUN npm install --omit=dev --no-audit --no-fund
 # syntax-highlight languages rh-code-block can't do client-side (Python) at build time
-COPY prerender.mjs index.html ./
-RUN node prerender.mjs index.html index.built.html
+COPY prerender.mjs ./
+COPY site/ site/
+RUN find site -name index.html -exec node prerender.mjs {} {} \;
 
 FROM registry.access.redhat.com/ubi9/nginx-124:latest
 COPY nginx-mjs.conf /opt/app-root/etc/nginx.default.d/mjs.conf
@@ -19,6 +24,5 @@ COPY --from=deps /opt/app-root/src/node_modules/lit-html     /opt/app-root/src/_
 COPY --from=deps /opt/app-root/src/node_modules/lit-element  /opt/app-root/src/_landing/m/lit-element
 COPY --from=deps /opt/app-root/src/node_modules/tslib        /opt/app-root/src/_landing/m/tslib
 COPY --from=deps /opt/app-root/src/node_modules/prism-esm    /opt/app-root/src/_landing/m/prism-esm
-COPY --from=deps /opt/app-root/src/index.built.html /opt/app-root/src/index.html
-COPY labs.html /opt/app-root/src/labs.html
+COPY --from=deps /opt/app-root/src/site/ /opt/app-root/src/
 CMD ["nginx", "-g", "daemon off;"]

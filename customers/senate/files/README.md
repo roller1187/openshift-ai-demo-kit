@@ -34,7 +34,7 @@ A complete, reproducible demo environment on **Red Hat OpenShift AI 3.4** showin
 | `02-maas/chargeback.py`, `rate-card.tsv` | `./demo.sh chargeback [window]`: priced bill per cost center / user / model from the gateway's token counters, plus a CSV (optional Act 4) |
 | `05-identity/20-staff-project.yaml` | Project `senate-demo-staff` for senate-staffer (Gen AI studio pages are project-scoped) |
 | `03-agents/30-mcp-dashboard-registry.yaml` | Registers the senate-data MCP server in the OpenShift AI MCP catalog (AI asset endpoints, Playground). Cluster-level ConfigMap in `redhat-ods-applications`, shared by all packs: apply with `./demo.sh register-mcp` (server-side, owns only this entry) |
-| `presenter/` | `flow.py` generates the lab guide (`02-maas/landing/labs.html`, served at `/labs.html`) and `speaker-notes.pdf` |
+| `presenter/` | `flow.py` generates the lab guide (`02-maas/landing/labs.html`, served at `/senate/labs`) and `speaker-notes.pdf` |
 | `05-identity/` | Persona groups and the htpasswd identity provider patch |
 | `06-sandbox/` | OpenShell agent sandbox (Developer Preview): senate agent on MaaS, default-deny egress (google.com blocked), audit log |
 | `bootstrap-secrets.sh` | Generates every Secret (nothing secret is in git) |
@@ -71,7 +71,7 @@ oc apply -f 02-maas/10-maas-postgres.yaml -f 03-agents/00-namespaces.yaml -f 03-
 #    then add the identity provider: see 05-identity/oauth-idp-patch.md
 
 # 4. models + MaaS policies
-oc apply -f 02-maas/40-senate-demo-models.yaml
+oc apply -f 02-maas/40-ai-demo-models.yaml
 ./02-maas/20-qwen3-attach.sh && oc apply -f 02-maas/30-maas-qwen3.yaml   # only if reusing the existing Qwen3 deployment
 oc apply -f 02-maas/50-maas-tiers.yaml
 oc apply -f 02-maas/60-maas-landing.yaml && oc start-build maas-landing -n senate-demo --from-dir=02-maas/landing --follow

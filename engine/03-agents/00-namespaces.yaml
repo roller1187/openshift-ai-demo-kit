@@ -22,21 +22,21 @@ metadata:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: @@PREFIX@@-developers-edit
+  name: @@PREFIX@@-@@STANDARD_GROUP@@-edit
   namespace: @@PREFIX@@-dev
   labels: {app.kubernetes.io/part-of: @@PREFIX@@}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: edit}
 subjects:
-- {apiGroup: rbac.authorization.k8s.io, kind: Group, name: @@PREFIX@@-developers}
-- {apiGroup: rbac.authorization.k8s.io, kind: Group, name: @@PREFIX@@-aicoe}
+- {apiGroup: rbac.authorization.k8s.io, kind: Group, name: @@PREFIX@@-@@STANDARD_GROUP@@}
+- {apiGroup: rbac.authorization.k8s.io, kind: Group, name: @@PREFIX@@-@@PREMIUM_GROUP@@}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: @@PREFIX@@-developers-view
+  name: @@PREFIX@@-@@STANDARD_GROUP@@-view
   namespace: @@PREFIX@@-agents
   labels: {app.kubernetes.io/part-of: @@PREFIX@@}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: view}
 subjects:
-- {apiGroup: rbac.authorization.k8s.io, kind: Group, name: @@PREFIX@@-developers}
-- {apiGroup: rbac.authorization.k8s.io, kind: Group, name: @@PREFIX@@-aicoe}
+- {apiGroup: rbac.authorization.k8s.io, kind: Group, name: @@PREFIX@@-@@STANDARD_GROUP@@}
+- {apiGroup: rbac.authorization.k8s.io, kind: Group, name: @@PREFIX@@-@@PREMIUM_GROUP@@}

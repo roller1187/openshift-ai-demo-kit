@@ -11,12 +11,14 @@ inside guardrails. A pack only changes names, data sources, documents, prompts a
 ```
 platform.env            shared cluster layer values (one per cluster)
 platform/               shared cluster layer: operators, MaaS gateway, GPU MachineSets, models, MaaS DB, landing site
+                        (with the shared MaaS page at "/"), login provider
 engine/                 per-customer templates: tiers, personas, projects, Llama Stack, workbench, sandbox, demo.sh
 customers/<id>/
   profile.env           the customer's values (@@ID@@, @@DISPLAY@@, ...)
   files/                the customer's story, copied as-is: MCP server, RAG notebook, landing page, guides, talk track
 tests/                  leak test and Senate reproduction check
 render.py, kit.sh       renderer and wrapper
+landing.py              assembles the shared landing site from every pack (build/_landing/)
 build/<id>/             rendered demo (gitignored): the same layout the senate-demo repo has
 ```
 
@@ -27,10 +29,12 @@ contents and paths. Pack files are copied verbatim and may override a template a
 
 ```bash
 ./kit.sh list                       # customer packs
-./kit.sh new ornl "ORNL"            # scaffold customers/ornl/ from the Senate pack (see its TODO.md)
+./kit.sh new ornl "ORNL" --roles researcher,engineer,facility
+                                    # scaffold customers/ornl/ from the Senate pack (see its TODO.md)
 ./kit.sh render senate              # -> build/senate/
 ./kit.sh senate preflight           # render, then run build/senate/demo.sh preflight
-./kit.sh test                       # leak test + snapshot check + scaffold test (CI runs this on every push)
+./kit.sh landing                    # one landing-site image for all packs: /, /<id>/, /<id>/labs
+./kit.sh test                       # leak, consistency, snapshot and scaffold tests (CI runs this on every push)
 ./kit.sh snapshot senate            # record an intended change to the Senate render
 ./kit.sh compare-delivered          # report: Senate pack vs the delivered senate-demo repo
 ```
@@ -42,26 +46,36 @@ Persona credentials live in `customers/<id>/.credentials` (gitignored, never com
 
 | Token | Scope | Senate value | Used for |
 |---|---|---|---|
-| `@@PLATFORM@@` | platform.env | `senate-demo` | Shared namespaces and labels: models, MaaS DB, landing site, GPU MachineSets, cluster-infra labels |
-| `@@PLATFORM_DISPLAY@@` | platform.env | `Senate Demo` | Display name of the shared models project |
+| `@@PLATFORM@@` | platform.env | `senate-demo` | GPU MachineSets and node labels, MaaS DB and landing-site namespace, cluster-infra labels (never customer-visible) |
 | `@@PLATFORM_DB_USER@@` | platform.env | `senate_maas` | MaaS API database user |
-| `@@ID@@` | profile.env | `senate` | Personas (`<id>-staffer`), Llama Stack, workbench, sandbox and MCP names |
+| `@@MODELS_NS@@` | platform.env | `ai-demo-models` | Shared models namespace: in every endpoint URL |
+| `@@MODELS_DISPLAY@@` | platform.env | `AI Demo - Shared Models` | Display name of the models project |
+| `@@LOGIN_PROVIDER@@` | platform.env | `demo-users` | The one OpenShift login provider holding every pack's personas |
+| `@@ID@@` | profile.env | `senate` | Persona prefix, Llama Stack, workbench, sandbox and MCP names, landing path `/<id>/` |
 | `@@IDU@@` | profile.env | `SENATE` | Environment variable prefix (`<IDU>_MCP_URL`) |
-| `@@PREFIX@@` | profile.env | `senate-demo` | Customer namespaces (`<prefix>-dev`, `-agents`, `-staff`), groups, labels, identity provider |
+| `@@PREFIX@@` | profile.env | `senate-demo` | Customer namespaces (`<prefix>-dev`, `-agents`), groups, subscriptions, labels |
 | `@@DISPLAY@@` | profile.env | `Senate` | Display names in the dashboard |
 | `@@ORG@@` | profile.env | `us-senate-demo` | MaaS `organizationId` (chargeback) |
 | `@@SANDBOX_QUESTION@@` | profile.env | senate.gov question | Default question for `demo.sh sandbox` |
+| `@@BURST_PROMPT@@` | profile.env | "how a bill becomes law" | Prompt `demo.sh burst` repeats |
+| `@@{BASIC,STANDARD,PREMIUM}_ROLE@@` | profile.env | `staffer`, `developer`, `aicoe` | Persona logins `<id>-<role>`, one per tier |
+| `@@{BASIC,STANDARD,PREMIUM}_GROUP@@` | profile.env | `staff`, `developers`, `aicoe` | Group and subscription `<prefix>-<group>` (the basic group also names the `<prefix>-<group>` project) |
+| `@@{BASIC,STANDARD,PREMIUM}_TIER@@` | profile.env | `Senate Staff (Basic)`, ... | Subscription display names |
+| `@@{BASIC,STANDARD,PREMIUM}_COST_CENTER@@` | profile.env | `senate-staff`, `committee-dev`, `ai-coe` | Chargeback cost centers |
+| `@@{BASIC,STANDARD,PREMIUM}_WHO@@`, `@@BASIC_WORKSPACE@@` | profile.env | `Senate staffers`, `Staff Workspace` | Descriptions and the basic project's title |
 
-The platform names are live on the aromerot cluster, so they keep the `senate-demo` value. Renaming them
-means migrating the running models and MaaS database, not editing a file.
+Pack files are copied verbatim (no tokens), so they spell platform values out (`ai-demo-models`, `demo-users`,
+`/senate/labs`); `tests/consistency_test.py` fails if they drift from `platform.env` or the pack's roles.
 
 ## Guarantees (tests)
 
-`./kit.sh test` runs all three; GitHub Actions runs it on every push and pull request (`.github/workflows/test.yml`).
+`./kit.sh test` runs all four; GitHub Actions runs it on every push and pull request (`.github/workflows/test.yml`).
 None of them touch a cluster.
 
-- **`tests/leak_test.py`** renders a fake `acme` customer (`tests/fixtures/acme`) and fails if any file
-  rendered from `engine/` still names the Senate. Shared-platform names are allowed.
+- **`tests/leak_test.py`** renders a fake `acme` customer on a fake platform and fails if any rendered file still
+  names the Senate or its story (staffer, aicoe, committee, cloture...).
+- **`tests/consistency_test.py`** checks every real pack against `platform.env` and its own roles (models namespace,
+  persona names, `/<id>/labs` links) and that the shared landing site assembles.
 - **`tests/snapshot.py check`** re-renders every pack that has a snapshot (`tests/snapshots/<id>.sha256`: sha256
   and exec bit per file) and fails on any difference. When a change is intended, run `./kit.sh snapshot <id>` and
   commit the snapshot with it, so the change is visible in review.
@@ -73,8 +87,9 @@ None of them touch a cluster.
 
 ## Adding a customer
 
-`./kit.sh new <id> "<Display>"` copies the Senate pack to `customers/<id>/` with all *names* already renamed
-(`<id>-demo-*` namespaces, `<id>-staffer`, `mcp-<id>-data`, `<ID>_MCP_URL`, file names) and writes
+`./kit.sh new <id> "<Display>" [--roles basic,standard,premium]` copies the Senate pack to `customers/<id>/` with
+all *names* already renamed (`<id>-demo-*` namespaces, personas `<id>-<role>`, groups, `mcp-<id>-data`,
+`<ID>_MCP_URL`, landing paths `/<id>/`, file names) and writes
 `customers/<id>/TODO.md`: every file that still mentions the Senate, grouped by what to rewrite:
 
 - `03-agents/mcp-<id>-data/` and its manifests: an MCP server over the customer's **public** data
@@ -85,33 +100,56 @@ None of them touch a cluster.
 
 Then `./kit.sh render <id>`, `grep -rni senate build/<id>` for leftovers, `./kit.sh snapshot <id>`, and a dry run.
 
-## Known limits: several packs on one cluster
+## Several packs on one cluster
 
-Packs get their own namespaces, personas, tiers, Llama Stack, workbench and sandbox, and share the models and GPUs.
-- **The MaaS landing site** (`maas.apps.<cluster>/`) is still a singleton: it serves one pack's
-  `index.html`/`labs.html` at a time.
-- **The dashboard MCP catalog** (`gen-ai-aa-mcp-servers` in `redhat-ods-applications`) is shared safely:
-  `./demo.sh register-mcp` uses server-side apply with a per-pack field manager, so each pack owns only its own
-  entry (`<id>-data`), and `unregister-mcp` removes only that entry. Never `oc apply -f` the registry file
-  client-side or delete the ConfigMap: a client-side apply from one pack can drop another pack's entry.
+Packs get their own namespaces, personas, tiers, Llama Stack, workbench, sandbox and landing pages, and share the
+models, GPUs, login provider and landing site.
+- **Landing site:** `maas.apps.<cluster>/` is a neutral MaaS page (no pack names). Each pack is at `/<id>/` with its
+  lab guide at `/<id>/labs`, through its own HTTPRoute (`engine/02-maas/65-landing-route.yaml`). The nginx image
+  holds every pack's pages: after changing any pack's `index.html`/`labs.html`, run `./kit.sh landing` and rebuild.
+- **Login provider:** one HTPasswd provider, `demo-users` (`platform/05-identity/oauth-idp-patch.md`). Each pack's
+  `bootstrap-secrets.sh` adds only its own users to `demo-users-htpasswd`; personas stay per pack (a shared
+  persona would see every pack's projects and get keys bound to another pack's tier).
+- **Dashboard MCP catalog** (`gen-ai-aa-mcp-servers` in `redhat-ods-applications`): `./demo.sh register-mcp` uses
+  server-side apply with a per-pack field manager, so each pack owns only its own entry (`<id>-data`), and
+  `unregister-mcp` removes only that entry. Never `oc apply -f` the registry file client-side or delete the
+  ConfigMap: a client-side apply from one pack can drop another pack's entry.
 
 `demo.sh reset` only touches its own pack's namespaces, personas, API keys and tiers (subscription and access-policy
 names carry the pack's prefix).
 
-## Planned: neutral models namespace (do with the first non-Senate pack, ORNL)
+## Cluster window: move aromerot to this layout (once, between demos)
 
-Customers see the models namespace in endpoint URLs (`maas.apps.../senate-demo-models/<model>/v1`), the dashboard
-("Senate Demo - Models") and Act 1a. Before the first non-Senate demo:
+The cluster still runs the delivered layout (models in `senate-demo-models`, login provider `senate-demo`, landing
+page at `/`). Until this window is done, **don't run this branch's `demo.sh` against the cluster** (reset re-applies
+tiers that point at `ai-demo-models`). Senate is down ~30 min; GPU MachineSets and EC2 instances are untouched.
 
-1. Split `platform.env`: a models-namespace token (new value `ai-demo-models`; not `demo-models`, which belongs to
-   Qwen3 and is off limits) separate from the GPU MachineSet prefix (stays `senate-demo`).
-2. Redeploy the senate-demo models into `ai-demo-models` on the **same GPU nodes** (~20-30 min), update everything
-   that references them (MaaS model refs, tiers and access policies, Llama Stack config, landing page, notebooks,
-   demo.sh) by re-rendering, then preflight and a dry run. Between demos only.
-3. **Leave the GPU MachineSets and EC2 instances alone.** Their names aren't customer-visible, and OpenShift can't
-   rename a MachineSet: new names mean new instances, and L40S capacity is scarce.
-
-Side effect: the Senate demo's URLs change too (slides or screenshots showing `/senate-demo-models/` need updating).
+```bash
+./kit.sh render senate && cd build/senate
+# 1. Models -> ai-demo-models (old ones first: the new pods need the same GPUs)
+oc delete llminferenceservice,maasmodelref --all -n senate-demo-models
+oc apply -f 02-maas/40-ai-demo-models.yaml          # wait: oc get llminferenceservice -n ai-demo-models (Ready, ~15 min)
+oc apply -f 02-maas/50-maas-tiers.yaml
+oc apply -f 03-agents/llama-stack-config.yaml && oc rollout restart deploy -n senate-demo-agents -l app.kubernetes.io/instance=senate-llama-stack
+oc delete llamastackdistribution lsd-genai-playground -n senate-demo-staff; oc delete llamastackdistribution lsd-genai-playground -n senate-demo-dev
+./demo.sh playgrounds
+#    sandbox: rebuild the agent image, re-import the provider profile, recreate senate-agent (06-sandbox/README.md)
+oc delete ns senate-demo-models
+# 2. Login provider -> demo-users (passwords unchanged)
+#    platform step: 05-identity/oauth-idp-patch.md, then
+./bootstrap-secrets.sh                               # adds the senate personas to demo-users-htpasswd; the rest is skipped
+oc get co authentication -w                          # until Progressing=False
+./demo.sh migrate-login                              # removes the senate-demo provider and the old identities
+# 3. Landing site: / shared, /senate/ and /senate/labs
+oc apply -f 02-maas/60-maas-landing.yaml -f 02-maas/65-landing-route.yaml
+(cd ../.. && ./kit.sh landing) && oc start-build maas-landing -n senate-demo --from-dir=../_landing --follow
+G=https://maas.apps.aromerot.redhat-openshift.com; for u in / /senate /senate/ /senate/labs /ai-demo-models/gpt-oss-20b/v1/models; do
+  curl -s -o /dev/null -w "%{http_code} $u\n" $G$u; done      # expect 200 301 200 200 401
+# 4. Verify
+./demo.sh reset -y                                   # ends with preflight: READY FOR DEMO; then a dry run
+```
+Rollback: `senate-demo` repo at `c64f4dd` holds the old manifests (models, provider patch, landing).
+Then merge this branch to `main`.
 
 ## Source of truth
 

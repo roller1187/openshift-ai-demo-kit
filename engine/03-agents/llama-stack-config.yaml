@@ -16,7 +16,7 @@ providers:
   - provider_id: maas-gpt-oss-20b
     provider_type: remote::vllm
     config:
-      base_url: https://maas.apps.aromerot.redhat-openshift.com/@@PLATFORM@@-models/gpt-oss-20b/v1
+      base_url: https://maas.apps.aromerot.redhat-openshift.com/@@MODELS_NS@@/gpt-oss-20b/v1
       api_token: ${env.VLLM_API_TOKEN:=fake}
       max_tokens: ${env.VLLM_MAX_TOKENS:=4096}
       tls_verify: true
@@ -24,7 +24,7 @@ providers:
   - provider_id: maas-granite-4-0-h-tiny
     provider_type: remote::vllm
     config:
-      base_url: https://maas.apps.aromerot.redhat-openshift.com/@@PLATFORM@@-models/granite-4-0-h-tiny/v1
+      base_url: https://maas.apps.aromerot.redhat-openshift.com/@@MODELS_NS@@/granite-4-0-h-tiny/v1
       api_token: ${env.VLLM_API_TOKEN:=fake}
       max_tokens: ${env.VLLM_MAX_TOKENS:=4096}
       tls_verify: true
@@ -32,7 +32,7 @@ providers:
   - provider_id: maas-granite-3-3-8b
     provider_type: remote::vllm
     config:
-      base_url: https://maas.apps.aromerot.redhat-openshift.com/@@PLATFORM@@-models/granite-3-3-8b-instruct/v1
+      base_url: https://maas.apps.aromerot.redhat-openshift.com/@@MODELS_NS@@/granite-3-3-8b-instruct/v1
       api_token: ${env.VLLM_API_TOKEN:=fake}
       max_tokens: ${env.VLLM_MAX_TOKENS:=4096}
       tls_verify: true

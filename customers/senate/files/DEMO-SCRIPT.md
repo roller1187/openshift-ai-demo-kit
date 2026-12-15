@@ -9,7 +9,7 @@
 | Cluster | `aromerot.redhat-openshift.com` (OpenShift 4.22, OpenShift AI 3.4) |
 | Helper | `./demo.sh` (run from the repo root; uses your `oc` login for admin views, throwaway logins for personas) |
 
-> **Presenting from two screens:** the lab guide at `https://maas.apps.aromerot.redhat-openshift.com/labs.html` (what to click and run, with deep links) and the speaker notes in `presenter/speaker-notes.pdf`. Both are generated from `presenter/flow.py` (`python3 presenter/flow.py`, then rebuild the landing image). This file stays the long-form reference; keep them in step.
+> **Presenting from two screens:** the lab guide at `https://maas.apps.aromerot.redhat-openshift.com/senate/labs` (what to click and run, with deep links) and the speaker notes in `presenter/speaker-notes.pdf`. Both are generated from `presenter/flow.py` (`python3 presenter/flow.py`, then rebuild the landing image). This file stays the long-form reference; keep them in step.
 
 > **The story in one line:** *One governed platform where the AI team serves models once, every office gets fair, metered access with their own keys, and developers build tool-using agents on top, all on infrastructure the Senate controls.*
 
@@ -59,10 +59,10 @@ Use **three separate browser profiles or windows** (or one normal and two privat
 
 | Tab | URL | Logged in as |
 |---|---|---|
-| A | `https://maas.apps.aromerot.redhat-openshift.com/` (landing page) | n/a |
+| A | `https://maas.apps.aromerot.redhat-openshift.com/senate/` (landing page) | n/a |
 | B | `https://console-openshift-console.apps.aromerot.redhat-openshift.com` | **you** (admin) |
 | C | `https://rh-ai.apps.aromerot.redhat-openshift.com` | **you** (admin) |
-| D | OpenShift AI dashboard | **senate-staffer** (login provider **senate-demo**) |
+| D | OpenShift AI dashboard | **senate-staffer** (login provider **demo-users**) |
 | E | OpenShift AI dashboard → Projects → `senate-demo-dev` → workbench **Senate Agent Lab** → open | **senate-developer** |
 
 Persona passwords: `05-identity/.credentials` (local only, never committed).
@@ -107,7 +107,7 @@ In tab E, open `senate-agent-lab.ipynb`. After `reset` it has no outputs and a f
 > | `nvidia.com/gpu` | Node **Capacity / Allocatable** (further down): the resource the scheduler counts | `4` |
 > | `nvidia.com/gpu: 1` | The **model pod's** `resources.limits`: what each model asks for | `1` |
 >
-> Show the request: `oc get pods -n senate-demo-models -o 'custom-columns=MODEL POD:.metadata.name,GPUS REQUESTED:.spec.containers[*].resources.limits.nvidia\.com/gpu,NODE:.spec.nodeName'`
+> Show the request: `oc get pods -n ai-demo-models -o 'custom-columns=MODEL POD:.metadata.name,GPUS REQUESTED:.spec.containers[*].resources.limits.nvidia\.com/gpu,NODE:.spec.nodeName'`
 >
 > Talking point: "The node advertises its GPUs as a resource, `nvidia.com/gpu`: four on this one. Each model's pod asks for `nvidia.com/gpu: 1`, and the scheduler places it on a node with a free GPU. No one hand-assigns hardware."
 >
@@ -115,15 +115,15 @@ In tab E, open `senate-agent-lab.ipynb`. After `reset` it has no outputs and a f
 
 **Say:** "Three GPU servers: an 8× L40S node running a large coding model, and two nodes our AI team added for this demo, with 1× L40S and 4× A10G. GPUs are the scarcest resource we have."
 
-**Show:** Tab C (OpenShift AI dashboard, admin) → Projects → `senate-demo-models` → *Models* **[verify in dry run]**.
+**Show:** Tab C (OpenShift AI dashboard, admin) → Projects → `ai-demo-models` → *Models* **[verify in dry run]**.
 Fallback (terminal):
 ```bash
-oc get llminferenceservice -n senate-demo-models; oc get llminferenceservice qwen3-coder-next-nvfp4 -n demo-models
+oc get llminferenceservice -n ai-demo-models; oc get llminferenceservice qwen3-coder-next-nvfp4 -n demo-models
 ```
 **Say:** "Five models: IBM Granite for everyday staff work, OpenAI's open-weight gpt-oss for agents, a Qwen coding model, and Granite Guardian for guardrails. All are served with vLLM on OpenShift AI, from Red Hat's validated model images."
 
 ### 1b. The consumer view (staffer) — 4 min
-> 🔑 **SWITCH →** **Tab D - OpenShift AI (senate-staffer)** · **senate-staffer** (login provider *senate-demo*). Fallback in the terminal: your admin `oc` login; `demo.sh` signs in as the persona for you.
+> 🔑 **SWITCH →** **Tab D - OpenShift AI (senate-staffer)** · **senate-staffer** (login provider *demo-users*). Fallback in the terminal: your admin `oc` login; `demo.sh` signs in as the persona for you.
 
 **Show:** Tab D (logged in as `senate-staffer`) → **Gen AI studio → AI asset endpoints**, project **Senate Demo - Staff Workspace** (`senate-demo-staff`). **Expected:** one model, `granite-3-3-8b-instruct`, Ready.
 
@@ -437,14 +437,19 @@ GPU nodes cost money every hour they run.
 ./demo.sh gpu-up         # bring them back (~20 min; AWS capacity NOT guaranteed)
 ```
 
-Full cleanup (everything created for this demo carries `app.kubernetes.io/part-of=senate-demo`):
+Remove this pack (everything it created carries `app.kubernetes.io/part-of=senate-demo`; other packs keep working):
 ```bash
-oc get all,cm,secret,pvc,llminferenceservice,maasmodelref -A -l app.kubernetes.io/part-of=senate-demo
+./demo.sh unregister-mcp
 oc delete maassubscription,maasauthpolicy -n models-as-a-service -l app.kubernetes.io/part-of=senate-demo
-oc delete ns senate-demo senate-demo-models senate-demo-agents senate-demo-dev
-oc delete machinesets.machine.openshift.io -n openshift-machine-api -l app.kubernetes.io/part-of=senate-demo
+oc delete httproute,authpolicy -n senate-demo -l app.kubernetes.io/part-of=senate-demo   # the /senate landing route
+oc delete ns senate-demo-agents senate-demo-dev senate-demo-staff
 oc delete group senate-demo-staff senate-demo-developers senate-demo-aicoe
+oc delete user senate-staffer senate-developer senate-aicoe
+oc delete identity demo-users:senate-staffer demo-users:senate-developer demo-users:senate-aicoe
 ```
+Then remove the three `senate-*` lines from the shared `demo-users-htpasswd` secret (openshift-config).
+The shared platform (models in `ai-demo-models`, GPU MachineSets, MaaS database and landing site in namespace
+`senate-demo`, the `demo-users` login provider) serves every pack: remove it only when no pack is left.
 Shared, cluster-level changes (operators, the MaaS gateway, the OAuth identity provider, dashboard flags) are listed in `00-cluster/` and `05-identity/`, with notes on reverting them. They're labeled `senate-demo/scope=cluster-infra` where possible; remove those deliberately, since other workloads may come to depend on them.
 
-**Expiry dates to watch:** wildcard TLS cert **24 Dec 2026**; Llama Stack service MaaS key **8 Mar 2027**.
+**Expiry dates to watch:** wildcard and API TLS certs **15 Mar 2027** (renew mid-February: "update cluster certs"); Llama Stack service MaaS key **8 Mar 2027**.

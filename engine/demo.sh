@@ -11,22 +11,23 @@
 #   ./demo.sh reset [-y]                 wipe every trace of earlier runs, then run preflight (see below)
 #   ./demo.sh sandbox ["question"]       run the @@ID@@ agent inside the OpenShell sandbox (google.com is blocked)
 #   ./demo.sh sandbox-logs               the sandbox's OCSF audit events (ALLOWED / DENIED decisions)
-#   ./demo.sh playgrounds                create the Gen AI studio playgrounds for @@ID@@-staffer and @@ID@@-developer if missing
+#   ./demo.sh playgrounds                create the Gen AI studio playgrounds for @@ID@@-@@BASIC_ROLE@@ and @@ID@@-@@STANDARD_ROLE@@ if missing
 #   ./demo.sh chargeback [window]        bill per cost center / user / model from the gateway's token counters (default 1h)
 #   ./demo.sh register-mcp               add this pack's MCP server to the dashboard catalog (other packs' entries stay)
 #   ./demo.sh unregister-mcp             remove only this pack's entry from the dashboard catalog
+#   ./demo.sh migrate-login              one-time: move the personas from an old per-pack login provider to @@LOGIN_PROVIDER@@
 #
 # Helper commands (preflight/ask/burst/matrix) clean up after themselves: their throwaway API keys and
 # persona logins are deleted on exit. Only `key` leaves a key behind, because you asked for one.
 #
-# personas: @@ID@@-staffer | @@ID@@-developer | @@ID@@-aicoe
+# personas: @@ID@@-@@BASIC_ROLE@@ | @@ID@@-@@STANDARD_ROLE@@ | @@ID@@-@@PREMIUM_ROLE@@
 set -uo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
 API=https://api.aromerot.redhat-openshift.com:6443
 G=https://maas.apps.aromerot.redhat-openshift.com
 CREDS="$DIR/05-identity/.credentials"
 MODELS="granite-3-3-8b-instruct granite-4-0-h-tiny gpt-oss-20b qwen3-coder-next-nvfp4 granite-guardian-3-2-5b"
-mpath() { case "$1" in qwen3-coder-next-nvfp4) echo demo-models/$1 ;; *) echo @@PLATFORM@@-models/$1 ;; esac; }
+mpath() { case "$1" in qwen3-coder-next-nvfp4) echo demo-models/$1 ;; *) echo @@MODELS_NS@@/$1 ;; esac; }
 
 # Everything a helper command creates as a persona is recorded here and deleted on exit.
 TMP=$(mktemp -d -t @@PREFIX@@); LAST=$TMP/last; : > "$TMP/tokens"; : > "$TMP/keys"
@@ -77,18 +78,18 @@ case "${1:-}" in
     echo "Platform:"
     [ "$(oc get datasciencecluster default-dsc -o jsonpath='{.status.conditions[?(@.type=="ModelsAsServiceReady")].status}')" = True ] && ok "MaaS ready" || bad "MaaS not ready"
     [ "$(curl -s -o /dev/null -w %{http_code} $G/maas-api/health)" = 200 ] && ok "MaaS gateway https://maas.apps…" || bad "MaaS gateway unreachable"
-    for s in maas-subscription:@@PREFIX@@-staff maas-subscription:@@PREFIX@@-developers maas-subscription:@@PREFIX@@-aicoe; do n=${s#*:}
+    for s in maas-subscription:@@PREFIX@@-@@BASIC_GROUP@@ maas-subscription:@@PREFIX@@-@@STANDARD_GROUP@@ maas-subscription:@@PREFIX@@-@@PREMIUM_GROUP@@; do n=${s#*:}
       ph=$(oc get maassubscription "$n" -n models-as-a-service -o jsonpath='{.status.phase}'); [ "$ph" = Active ] && ok "subscription $n" || bad "subscription $n ($ph)"; done
     [ "$(oc get llamastackdistribution @@ID@@-llama-stack -n @@PREFIX@@-agents -o jsonpath='{.status.phase}')" = Ready ] && ok "Llama Stack" || bad "Llama Stack"
     oc get deploy mcp-@@ID@@-data -n @@PREFIX@@-agents -o jsonpath='{.status.readyReplicas}' | grep -q 1 && ok "MCP @@ID@@-data" || bad "MCP @@ID@@-data"
     oc get pod @@ID@@-agent-lab-0 -n @@PREFIX@@-dev -o jsonpath='{.status.containerStatuses[*].ready}' | grep -qv false && ok "Workbench @@ID@@-agent-lab" || bad "Workbench (start it from the dashboard)"
-    for ns in @@PREFIX@@-staff @@PREFIX@@-dev; do
+    for ns in @@PREFIX@@-@@BASIC_GROUP@@ @@PREFIX@@-dev; do
       [ "$(oc get llamastackdistribution lsd-genai-playground -n $ns -o jsonpath='{.status.phase}' 2>/dev/null)" = Ready ] && ok "Playground in $ns" || bad "Playground in $ns (./demo.sh playgrounds)"
     done
     oc get configmap gen-ai-aa-mcp-servers -n redhat-ods-applications -o jsonpath='{.data.@@ID@@-data}' 2>/dev/null | grep -q mcp-@@ID@@-data \
       && ok "MCP catalog lists @@ID@@-data" || bad "MCP catalog entry missing (./demo.sh register-mcp)"
     exp=$(oc get secret router-certs -n openshift-ingress -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -enddate | cut -d= -f2); echo "  ℹ wildcard TLS cert expires: $exp"
-    echo "Smoke test (developer → gpt-oss-20b):"; k=$(mint_key @@ID@@-developer 1); c=$(chat "$k" gpt-oss-20b "Reply with OK" 20)
+    echo "Smoke test (developer → gpt-oss-20b):"; k=$(mint_key @@ID@@-@@STANDARD_ROLE@@ 1); c=$(chat "$k" gpt-oss-20b "Reply with OK" 20)
     [ "$c" = 200 ] && ok "inference 200" || bad "inference $c: $(head -c 200 $LAST)"
     [ $FAIL = 0 ] && echo -e "\n\e[32mREADY FOR DEMO\e[0m" || echo -e "\n\e[31mFIX THE ITEMS ABOVE\e[0m"
     ;;
@@ -105,7 +106,7 @@ case "${1:-}" in
       for j in $(seq 1 $W); do
         ( curl -s --connect-timeout 10 -m 120 -o "$d/$j.json" -w "%{http_code}" "$G/$(mpath "$m")/v1/chat/completions" \
             -H "Authorization: Bearer $k" -H 'Content-Type: application/json' \
-            -d "$(jq -nc --arg m "$m" '{model:$m,max_tokens:300,messages:[{role:"user",content:"Write a 250-word overview of how a bill becomes law."}]}')" > "$d/$j.code" ) &
+            -d "$(jq -nc --arg m "$m" '{model:$m,max_tokens:300,messages:[{role:"user",content:"@@BURST_PROMPT@@"}]}')" > "$d/$j.code" ) &
       done; wait
       ok=0; lim=0; other=""
       for j in $(seq 1 $W); do c=$(cat "$d/$j.code")
@@ -117,7 +118,7 @@ case "${1:-}" in
     done; rm -rf "$d" ;;
   matrix)
     printf "%-17s" persona; for m in $MODELS; do printf "%-14s" "${m:0:12}"; done; echo
-    for u in @@ID@@-staffer @@ID@@-developer @@ID@@-aicoe; do k=$(mint_key $u 1); printf "%-17s" $u
+    for u in @@ID@@-@@BASIC_ROLE@@ @@ID@@-@@STANDARD_ROLE@@ @@ID@@-@@PREMIUM_ROLE@@; do k=$(mint_key $u 1); printf "%-17s" $u
       for m in $MODELS; do c=$(chat "$k" "$m" hi 5); [ "$c" = 200 ] && printf "\e[32m%-14s\e[0m" "✔ 200" || printf "\e[31m%-14s\e[0m" "✘ $c"; done; echo; done ;;
   gpu-down|gpu-up)
     n=$([ "$1" = gpu-up ] && echo 1 || echo 0)
@@ -140,9 +141,9 @@ case "${1:-}" in
     else oc apply -f "$DIR/02-maas/50-maas-tiers.yaml" | sed 's/^/  /'; fi
 
     step "API keys (everything except the Llama Stack and sandbox-agent service keys)"
-    echo "DELETE FROM api_keys WHERE username IN ('@@ID@@-staffer','@@ID@@-developer','@@ID@@-aicoe') AND name NOT IN ('@@PREFIX@@-llama-stack','@@PREFIX@@-sandbox-agent') RETURNING username;" \
+    echo "DELETE FROM api_keys WHERE username IN ('@@ID@@-@@BASIC_ROLE@@','@@ID@@-@@STANDARD_ROLE@@','@@ID@@-@@PREMIUM_ROLE@@') AND name NOT IN ('@@PREFIX@@-llama-stack','@@PREFIX@@-sandbox-agent') RETURNING username;" \
       | psql_maas | sort | uniq -c | awk '{printf "  deleted %d key(s) of %s\n", $1, $2} END {if (!NR) print "  none"}'
-    other=$(echo "SELECT count(*) FROM api_keys WHERE username NOT IN ('@@ID@@-staffer','@@ID@@-developer','@@ID@@-aicoe');" | psql_maas)
+    other=$(echo "SELECT count(*) FROM api_keys WHERE username NOT IN ('@@ID@@-@@BASIC_ROLE@@','@@ID@@-@@STANDARD_ROLE@@','@@ID@@-@@PREMIUM_ROLE@@');" | psql_maas)
     [ "${other:-0}" -gt 0 ] && echo "  note: $other key(s) belong to non-persona users and were left alone"
     t_keys=$SECONDS
 
@@ -175,7 +176,7 @@ for kind in ("vector_stores", "files"):
         && echo "  $nb.ipynb replaced with the clean copy from git"
     done
     rm -f /tmp/@@ID@@-chargeback.csv
-    for ns in @@PREFIX@@-staff @@PREFIX@@-dev; do  # playgrounds stay; a restart wipes their chat state (emptyDir)
+    for ns in @@PREFIX@@-@@BASIC_GROUP@@ @@PREFIX@@-dev; do  # playgrounds stay; a restart wipes their chat state (emptyDir)
       oc delete pod -n $ns -l app.kubernetes.io/instance=lsd-genai-playground --wait=false 2>/dev/null | grep -q deleted && echo "  restarted the playground in $ns (chat history cleared)"
     done
     if command -v openshell >/dev/null && openshell sandbox list 2>/dev/null | awk '$1=="@@ID@@-lab"{f=1} END{exit !f}'; then
@@ -185,7 +186,7 @@ for kind in ("vector_stores", "files"):
     oc delete pod @@ID@@-agent-lab-0 -n @@PREFIX@@-dev --wait=false | sed 's/^/  restarting /'
 
     step "Persona logins (dashboard, workbench and CLI sessions)"
-    n=$(oc get oauthaccesstokens -o json | jq -r '.items[] | select(.userName|test("^@@ID@@-(staffer|developer|aicoe)$")) | .metadata.name' | xargs -n 50 oc delete oauthaccesstoken 2>/dev/null | grep -c deleted)
+    n=$(oc get oauthaccesstokens -o json | jq -r '.items[] | select(.userName|test("^@@ID@@-(@@BASIC_ROLE@@|@@STANDARD_ROLE@@|@@PREMIUM_ROLE@@)$")) | .metadata.name' | xargs -n 50 oc delete oauthaccesstoken 2>/dev/null | grep -c deleted)
     echo "  revoked ${n:-0} session token(s)"
 
     step "Waiting for restarts and the token-budget window"
@@ -219,6 +220,32 @@ for kind in ("vector_stores", "files"):
     if oc get configmap gen-ai-aa-mcp-servers -n redhat-ods-applications -o jsonpath='{.data}' | jq -e 'has("@@ID@@-data")' >/dev/null; then
       oc patch configmap gen-ai-aa-mcp-servers -n redhat-ods-applications --type json -p '[{"op":"remove","path":"/data/@@ID@@-data"}]'
     else echo "@@ID@@-data is not in the catalog"; fi ;;
+  migrate-login)
+    # Packs used to bring their own htpasswd provider named after the pack ("@@PREFIX@@"). Now one shared provider,
+    # "@@LOGIN_PROVIDER@@", holds every pack's personas. OpenShift ties each User to the provider it first logged in
+    # with, so the old Identity and User objects go (recreated at next login). Usernames, groups, projects, keys
+    # and notebooks are keyed by name and stay; passwords stay the same. No-op when there is nothing to move.
+    old=@@PREFIX@@ new=@@LOGIN_PROVIDER@@ users="@@ID@@-@@BASIC_ROLE@@ @@ID@@-@@STANDARD_ROLE@@ @@ID@@-@@PREMIUM_ROLE@@"
+    [ "$old" = "$new" ] && { echo "pack provider and shared provider are both $new: nothing to migrate"; exit 0; }
+    oc get oauth cluster -o json | jq -e --arg n "$new" '.spec.identityProviders[]? | select(.name==$n)' >/dev/null \
+      || { echo "shared provider $new is not configured: platform/05-identity/oauth-idp-patch.md"; exit 1; }
+    hp=$(oc get secret $new-htpasswd -n openshift-config -o jsonpath='{.data.htpasswd}' | base64 -d)
+    for u in $users; do grep -q "^$u:" <<<"$hp" || { echo "$u is not in $new-htpasswd yet: run ./bootstrap-secrets.sh first"; exit 1; }; done
+    idx=$(oc get oauth cluster -o json | jq --arg o "$old" '.spec.identityProviders // [] | map(.name) | index($o)')
+    if [ "$idx" != null ]; then  # the "test" op makes the patch fail if the list changed under us
+      oc patch oauth cluster --type json -p "[{\"op\":\"test\",\"path\":\"/spec/identityProviders/$idx/name\",\"value\":\"$old\"},{\"op\":\"remove\",\"path\":\"/spec/identityProviders/$idx\"}]" \
+        && echo "removed login provider $old from oauth/cluster" || exit 1
+    else echo "login provider $old: already gone"; fi
+    for u in $users; do
+      ids=$(oc get user "$u" -o jsonpath='{.identities[*]}' 2>/dev/null)
+      case " $ids " in *" $old:"*)
+        oc delete identity "$old:$u" --ignore-not-found >/dev/null; oc delete user "$u" >/dev/null
+        echo "  $u: old identity $old:$u removed (next login creates $new:$u)" ;;
+      *) echo "  $u: nothing to move" ;; esac
+    done
+    oc delete secret $old-htpasswd -n openshift-config --ignore-not-found | sed 's/^/  /'
+    n=$(oc get oauthaccesstokens -o json | jq -r '.items[] | select(.userName|test("^@@ID@@-(@@BASIC_ROLE@@|@@STANDARD_ROLE@@|@@PREMIUM_ROLE@@)$")) | .metadata.name' | xargs -n 50 oc delete oauthaccesstoken 2>/dev/null | grep -c deleted)
+    echo "  revoked ${n:-0} session token(s). The login page shows \"$new\" once oauth-openshift rolls out (oc get co authentication)." ;;
   playgrounds)
     # Same call the dashboard's "Create playground" makes, as the persona (MaaS models of their tier only).
     mkpg() { # persona namespace models...
@@ -230,10 +257,10 @@ for kind in ("vector_stores", "files"):
       curl -sk -o /dev/null -w "  $u: create playground in $ns -> HTTP %{http_code}\n" -X POST -H "Authorization: Bearer $t" -H 'Content-Type: application/json' \
         "https://rh-ai.apps.aromerot.redhat-openshift.com/gen-ai/api/v1/lsd/install?namespace=$ns" -d "$body"
     }
-    mkpg @@ID@@-staffer @@PREFIX@@-staff granite-3-3-8b-instruct
-    mkpg @@ID@@-developer @@PREFIX@@-dev gpt-oss-20b granite-3-3-8b-instruct granite-4-0-h-tiny qwen3-coder-next-nvfp4
-    for ns in @@PREFIX@@-staff @@PREFIX@@-dev; do
+    mkpg @@ID@@-@@BASIC_ROLE@@ @@PREFIX@@-@@BASIC_GROUP@@ granite-3-3-8b-instruct
+    mkpg @@ID@@-@@STANDARD_ROLE@@ @@PREFIX@@-dev gpt-oss-20b granite-3-3-8b-instruct granite-4-0-h-tiny qwen3-coder-next-nvfp4
+    for ns in @@PREFIX@@-@@BASIC_GROUP@@ @@PREFIX@@-dev; do
       oc wait llamastackdistribution/lsd-genai-playground -n $ns --for=jsonpath='{.status.phase}'=Ready --timeout=300s >/dev/null && echo "  $ns playground Ready"
     done ;;
-  *) sed -n '2,21p' "$0" ;;
+  *) sed -n '2,22p' "$0" ;;
 esac

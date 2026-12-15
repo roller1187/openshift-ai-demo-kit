@@ -1,0 +1,31 @@
+# This pack's pages on the shared MaaS landing site: https://maas.apps.aromerot.redhat-openshift.com/@@ID@@/ (landing page)
+# and /@@ID@@/labs (lab guide). Same nginx as the shared page (platform 02-maas/60-maas-landing.yaml); the image holds
+# every pack's pages (./kit.sh landing). PathPrefix matches whole path segments, so /@@ID@@ never catches model paths.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: maas-landing-@@ID@@
+  namespace: @@PLATFORM@@
+  labels: {app.kubernetes.io/part-of: @@PREFIX@@}
+spec:
+  parentRefs:
+  - {group: gateway.networking.k8s.io, kind: Gateway, name: maas-default-gateway, namespace: openshift-ingress}
+  rules:
+  - matches:
+    - path: {type: PathPrefix, value: /@@ID@@}
+    backendRefs:
+    - {name: maas-landing, port: 8080}
+---
+# Public pages: replaces the gateway's default-deny for this route only
+apiVersion: kuadrant.io/v1
+kind: AuthPolicy
+metadata:
+  name: maas-landing-@@ID@@-public
+  namespace: @@PLATFORM@@
+  labels: {app.kubernetes.io/part-of: @@PREFIX@@}
+spec:
+  targetRef: {group: gateway.networking.k8s.io, kind: HTTPRoute, name: maas-landing-@@ID@@}
+  rules:
+    authentication:
+      public:
+        anonymous: {}

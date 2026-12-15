@@ -9,7 +9,7 @@ import json, os, ssl, sys
 import httpx
 from openai import OpenAI
 
-MAAS = os.environ.get("MAAS_URL", "https://maas.apps.aromerot.redhat-openshift.com/senate-demo-models/gpt-oss-20b/v1")
+MAAS = os.environ.get("MAAS_URL", "https://maas.apps.aromerot.redhat-openshift.com/ai-demo-models/gpt-oss-20b/v1")
 MODEL = os.environ.get("MAAS_MODEL", "gpt-oss-20b")
 # Trust the system bundle (OpenShell adds its proxy CA there) rather than certifi's.
 CA = os.environ.get("SSL_CERT_FILE") or "/etc/pki/tls/certs/ca-bundle.crt"

@@ -1,23 +1,23 @@
-# Project for the @@ID@@-staffer persona. Gen AI studio pages (AI asset endpoints, Playground) are
-# project-scoped: without a project the staffer sees "You must create a project to begin".
-# With it, AI asset endpoints lists only the MaaS models in the staffer's tier (Granite 8B).
+# Project for the @@ID@@-@@BASIC_ROLE@@ persona. Gen AI studio pages (AI asset endpoints, Playground) are
+# project-scoped: without a project the persona sees "You must create a project to begin".
+# With it, AI asset endpoints lists only the MaaS models in the basic tier (Granite 8B).
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: @@PREFIX@@-staff
+  name: @@PREFIX@@-@@BASIC_GROUP@@
   labels:
     app.kubernetes.io/part-of: @@PREFIX@@
     opendatahub.io/dashboard: "true"
   annotations:
-    openshift.io/display-name: "@@DISPLAY@@ Demo - Staff Workspace"
-    openshift.io/description: "@@DISPLAY@@ staffers: Gen AI studio (AI asset endpoints, Playground)"
+    openshift.io/display-name: "@@DISPLAY@@ Demo - @@BASIC_WORKSPACE@@"
+    openshift.io/description: "@@BASIC_WHO@@: Gen AI studio (AI asset endpoints, Playground)"
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: @@PREFIX@@-staff-edit
-  namespace: @@PREFIX@@-staff
+  name: @@PREFIX@@-@@BASIC_GROUP@@-edit
+  namespace: @@PREFIX@@-@@BASIC_GROUP@@
   labels: {app.kubernetes.io/part-of: @@PREFIX@@}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: edit}
 subjects:
-- {apiGroup: rbac.authorization.k8s.io, kind: Group, name: @@PREFIX@@-staff}
+- {apiGroup: rbac.authorization.k8s.io, kind: Group, name: @@PREFIX@@-@@BASIC_GROUP@@}

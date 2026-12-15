@@ -9,12 +9,12 @@ metadata:
 spec:
   modelRefs:
   - name: granite-3-3-8b-instruct
-    namespace: @@PLATFORM@@-models
+    namespace: @@MODELS_NS@@
   subjects:
     groups:
-    - name: @@PREFIX@@-staff
-    - name: @@PREFIX@@-developers
-    - name: @@PREFIX@@-aicoe
+    - name: @@PREFIX@@-@@BASIC_GROUP@@
+    - name: @@PREFIX@@-@@STANDARD_GROUP@@
+    - name: @@PREFIX@@-@@PREMIUM_GROUP@@
   meteringMetadata: {organizationId: @@ORG@@, costCenter: @@PREFIX@@}
 ---
 apiVersion: maas.opendatahub.io/v1alpha1
@@ -27,15 +27,15 @@ metadata:
 spec:
   modelRefs:
   - name: granite-4-0-h-tiny
-    namespace: @@PLATFORM@@-models
+    namespace: @@MODELS_NS@@
   - name: gpt-oss-20b
-    namespace: @@PLATFORM@@-models
+    namespace: @@MODELS_NS@@
   - name: qwen3-coder-next-nvfp4
     namespace: demo-models
   subjects:
     groups:
-    - name: @@PREFIX@@-developers
-    - name: @@PREFIX@@-aicoe
+    - name: @@PREFIX@@-@@STANDARD_GROUP@@
+    - name: @@PREFIX@@-@@PREMIUM_GROUP@@
   meteringMetadata: {organizationId: @@ORG@@, costCenter: @@PREFIX@@}
 ---
 apiVersion: maas.opendatahub.io/v1alpha1
@@ -48,83 +48,83 @@ metadata:
 spec:
   modelRefs:
   - name: granite-guardian-3-2-5b
-    namespace: @@PLATFORM@@-models
+    namespace: @@MODELS_NS@@
   subjects:
     groups:
-    - name: @@PREFIX@@-aicoe
+    - name: @@PREFIX@@-@@PREMIUM_GROUP@@
   meteringMetadata: {organizationId: @@ORG@@, costCenter: @@PREFIX@@}
 ---
 # Tiers: token budgets per model per group
 apiVersion: maas.opendatahub.io/v1alpha1
 kind: MaaSSubscription
 metadata:
-  name: @@PREFIX@@-staff
+  name: @@PREFIX@@-@@BASIC_GROUP@@
   namespace: models-as-a-service
   labels: {app.kubernetes.io/part-of: @@PREFIX@@}
-  annotations: {openshift.io/display-name: "@@DISPLAY@@ Staff (Basic)"}
+  annotations: {openshift.io/display-name: "@@BASIC_TIER@@"}
 spec:
   owner:
-    groups: [{name: @@PREFIX@@-staff}]
+    groups: [{name: @@PREFIX@@-@@BASIC_GROUP@@}]
   priority: 10
   modelRefs:
   - name: granite-3-3-8b-instruct
-    namespace: @@PLATFORM@@-models
+    namespace: @@MODELS_NS@@
     tokenRateLimits:
     - {limit: 5000, window: 1m}
-  tokenMetadata: {organizationId: @@ORG@@, costCenter: @@ID@@-staff}
+  tokenMetadata: {organizationId: @@ORG@@, costCenter: @@BASIC_COST_CENTER@@}
 ---
 apiVersion: maas.opendatahub.io/v1alpha1
 kind: MaaSSubscription
 metadata:
-  name: @@PREFIX@@-developers
+  name: @@PREFIX@@-@@STANDARD_GROUP@@
   namespace: models-as-a-service
   labels: {app.kubernetes.io/part-of: @@PREFIX@@}
-  annotations: {openshift.io/display-name: "Committee Developers (Standard)"}
+  annotations: {openshift.io/display-name: "@@STANDARD_TIER@@"}
 spec:
   owner:
-    groups: [{name: @@PREFIX@@-developers}]
+    groups: [{name: @@PREFIX@@-@@STANDARD_GROUP@@}]
   priority: 20
   modelRefs:
   - name: granite-3-3-8b-instruct
-    namespace: @@PLATFORM@@-models
+    namespace: @@MODELS_NS@@
     tokenRateLimits:
     - {limit: 50000, window: 1m}
   - name: granite-4-0-h-tiny
-    namespace: @@PLATFORM@@-models
+    namespace: @@MODELS_NS@@
     tokenRateLimits:
     - {limit: 50000, window: 1m}
   - name: gpt-oss-20b
-    namespace: @@PLATFORM@@-models
+    namespace: @@MODELS_NS@@
     tokenRateLimits:
     - {limit: 250000, window: 1m}   # agents are token-hungry (tool schemas + results each step)
   - name: qwen3-coder-next-nvfp4
     namespace: demo-models
     tokenRateLimits:
     - {limit: 20000, window: 1m}
-  tokenMetadata: {organizationId: @@ORG@@, costCenter: committee-dev}
+  tokenMetadata: {organizationId: @@ORG@@, costCenter: @@STANDARD_COST_CENTER@@}
 ---
 apiVersion: maas.opendatahub.io/v1alpha1
 kind: MaaSSubscription
 metadata:
-  name: @@PREFIX@@-aicoe
+  name: @@PREFIX@@-@@PREMIUM_GROUP@@
   namespace: models-as-a-service
   labels: {app.kubernetes.io/part-of: @@PREFIX@@}
-  annotations: {openshift.io/display-name: "AI Center of Excellence (Premium)"}
+  annotations: {openshift.io/display-name: "@@PREMIUM_TIER@@"}
 spec:
   owner:
-    groups: [{name: @@PREFIX@@-aicoe}]
+    groups: [{name: @@PREFIX@@-@@PREMIUM_GROUP@@}]
   priority: 30
   modelRefs:
   - name: granite-3-3-8b-instruct
-    namespace: @@PLATFORM@@-models
+    namespace: @@MODELS_NS@@
     tokenRateLimits:
     - {limit: 500000, window: 1m}
   - name: granite-4-0-h-tiny
-    namespace: @@PLATFORM@@-models
+    namespace: @@MODELS_NS@@
     tokenRateLimits:
     - {limit: 500000, window: 1m}
   - name: gpt-oss-20b
-    namespace: @@PLATFORM@@-models
+    namespace: @@MODELS_NS@@
     tokenRateLimits:
     - {limit: 500000, window: 1m}
   - name: qwen3-coder-next-nvfp4
@@ -132,7 +132,7 @@ spec:
     tokenRateLimits:
     - {limit: 500000, window: 1m}
   - name: granite-guardian-3-2-5b
-    namespace: @@PLATFORM@@-models
+    namespace: @@MODELS_NS@@
     tokenRateLimits:
     - {limit: 500000, window: 1m}
-  tokenMetadata: {organizationId: @@ORG@@, costCenter: ai-coe}
+  tokenMetadata: {organizationId: @@ORG@@, costCenter: @@PREMIUM_COST_CENTER@@}

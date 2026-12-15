@@ -9,7 +9,7 @@ Follows opendatahub-io/agent-ops `guides/getting-started-openshell-openshift.md`
 |---|---|
 | `00-agent-sandbox-operator.yaml` | Red Hat build of Agent Sandbox 0.9.0, in **its own namespace** (AllNamespaces-only operator; keeps its InstallPlan out of the Manual-approval upgrades in `openshift-operators`) |
 | `10-build.yaml`, `agent/` | Workload image (UBI python-312 + openai/httpx + `agent.py`), built in-cluster into namespace `openshell` |
-| `maas-provider-profile.yaml` | Provider profile `senate-maas`: only POST `/senate-demo-models/gpt-oss-20b/v1/chat/completions`, only from python; the key is injected by the proxy |
+| `maas-provider-profile.yaml` | Provider profile `senate-maas`: only POST `/ai-demo-models/gpt-oss-20b/v1/chat/completions`, only from python; the key is injected by the proxy |
 | `senate-agent-policy.yaml` | Base sandbox policy (filesystem + senate.gov/govinfo GET, python only) |
 | `20-workbench-access.sh` | Lets the Senate Agent Lab workbench use the gateway for `04-dev/openshell-sandbox-lab.ipynb`: copies the client cert (role `openshell-user`) into `senate-demo-dev` and mounts it read-only. No secret material in git |
 

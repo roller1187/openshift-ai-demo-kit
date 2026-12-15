@@ -2,20 +2,20 @@
 apiVersion: user.openshift.io/v1
 kind: Group
 metadata:
-  name: @@PREFIX@@-staff          # @@DISPLAY@@ staffer: general chat model, small token budget
+  name: @@PREFIX@@-@@BASIC_GROUP@@          # @@BASIC_WHO@@: general chat model, small token budget
   labels: {app.kubernetes.io/part-of: @@PREFIX@@}
-users: [@@ID@@-staffer]
+users: [@@ID@@-@@BASIC_ROLE@@]
 ---
 apiVersion: user.openshift.io/v1
 kind: Group
 metadata:
-  name: @@PREFIX@@-developers     # committee app developer: agent-capable models, medium budget
+  name: @@PREFIX@@-@@STANDARD_GROUP@@     # @@STANDARD_WHO@@: agent-capable models, medium budget
   labels: {app.kubernetes.io/part-of: @@PREFIX@@}
-users: [@@ID@@-developer]
+users: [@@ID@@-@@STANDARD_ROLE@@]
 ---
 apiVersion: user.openshift.io/v1
 kind: Group
 metadata:
-  name: @@PREFIX@@-aicoe          # AI Center of Excellence: all models incl. premium, large budget
+  name: @@PREFIX@@-@@PREMIUM_GROUP@@          # @@PREMIUM_WHO@@: all models incl. premium, large budget
   labels: {app.kubernetes.io/part-of: @@PREFIX@@}
-users: [@@ID@@-aicoe]
+users: [@@ID@@-@@PREMIUM_ROLE@@]

@@ -1,7 +1,7 @@
 """Single source for the presenter materials.
 
 python3 presenter/flow.py  writes
-  02-maas/landing/labs.html      lab guide served by the MaaS app at /labs.html (what to click and run; no speaker notes)
+  02-maas/landing/labs.html      lab guide served by the MaaS app at /senate/labs (what to click and run; no speaker notes)
   presenter/speaker-notes.html   speaker notes, rendered to presenter/speaker-notes.pdf with headless Chrome
 
 DEMO-SCRIPT.md stays the long-form reference. Keep both in step when the flow changes.
@@ -17,6 +17,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOMAIN = "apps.aromerot.redhat-openshift.com"
 MAAS = f"https://maas.{DOMAIN}"
+SITE = MAAS + "/senate"   # this pack's pages on the shared landing site: SITE + "/" and SITE + "/labs"
 CONSOLE = f"https://console-openshift-console.{DOMAIN}"
 RHOAI = f"https://rh-ai.{DOMAIN}"
 WB = f"{RHOAI}/notebook/senate-demo-dev/senate-agent-lab/lab/tree"
@@ -32,10 +33,10 @@ def c(s):
 
 
 TABS = [  # tab, what, url, logged in as
-    ("A", "MaaS landing page", MAAS + "/", "nobody (public)"),
+    ("A", "MaaS landing page", SITE + "/", "nobody (public)"),
     ("B", "OpenShift console", CONSOLE, "you (admin)"),
     ("C", "OpenShift AI dashboard", RHOAI, "you (admin)"),
-    ("D", "OpenShift AI dashboard", RHOAI, "senate-staffer (login provider senate-demo); senate-developer only for optional 3f"),
+    ("D", "OpenShift AI dashboard", RHOAI, "senate-staffer (login provider demo-users); senate-developer only for optional 3f"),
     ("E", "Jupyter Notebooks (Senate Agent Lab workbench)", f"{WB}/senate-agent-lab.ipynb", "senate-developer"),
 ]
 
@@ -63,7 +64,7 @@ ACTS = [
     ]),
     dict(id="act0", title="Act 0 · Framing", minutes=3, steps=[
         dict(id="frame", cue="Landing page", title="Why this matters", tab="A", minutes=3,
-             do=["Show the " + a(MAAS + "/", "MaaS landing page") + "."],
+             do=["Show the " + a(SITE + "/", "MaaS landing page") + "."],
              say=['"Every office wants GenAI. What we hear from Senate IT is three concerns: <b>control</b> (where does the data go?), <b>cost</b> (GPUs are scarce and expensive; who pays for what?), and <b>sprawl</b> (every team standing up its own model, keys and rules)."',
                   '"Everything you\'ll see runs on this OpenShift cluster: the models, the gateway, the agent framework, the tools. Nothing calls a public AI API."',
                   '"Three parts: <b>Models-as-a-Service</b> (serve once, share safely), <b>token management</b> (fair, enforced budgets per tier), and <b>agentic AI</b> (how developers build on top)."']),
@@ -74,8 +75,8 @@ ACTS = [
                  ". If the filter isn't applied, switch the filter from <b>Name</b> to <b>Label</b> and enter " + c("nvidia.com/gpu.present=true") + ".",
                  "Click into a node. <b>Labels</b> (Details tab): " + c("nvidia.com/gpu.product") + " and " + c("nvidia.com/gpu.count") + " describe the hardware. <b>Capacity</b> (further down): " + c("nvidia.com/gpu") + " is the schedulable resource, e.g. 4 on the A10G node.",
                  "Show what a model asks for: its pod requests " + c("nvidia.com/gpu: 1") + " in " + c("resources.limits") + " (terminal command below, or any model pod's YAML).",
-                 "Open " + a(f"{RHOAI}/ai-hub/models/deployments/senate-demo-models", "AI hub → Deployments → senate-demo-models") + " (tab C)."],
-             cmds=["oc get nodes -l nvidia.com/gpu.present=true -L nvidia.com/gpu.product,nvidia.com/gpu.count,node.kubernetes.io/instance-type\noc get pods -n senate-demo-models -o 'custom-columns=MODEL POD:.metadata.name,GPUS REQUESTED:.spec.containers[*].resources.limits.nvidia\\.com/gpu,NODE:.spec.nodeName'\noc get llminferenceservice -n senate-demo-models; oc get llminferenceservice qwen3-coder-next-nvfp4 -n demo-models"],
+                 "Open " + a(f"{RHOAI}/ai-hub/models/deployments/ai-demo-models", "AI hub → Deployments → ai-demo-models") + " (tab C)."],
+             cmds=["oc get nodes -l nvidia.com/gpu.present=true -L nvidia.com/gpu.product,nvidia.com/gpu.count,node.kubernetes.io/instance-type\noc get pods -n ai-demo-models -o 'custom-columns=MODEL POD:.metadata.name,GPUS REQUESTED:.spec.containers[*].resources.limits.nvidia\\.com/gpu,NODE:.spec.nodeName'\noc get llminferenceservice -n ai-demo-models; oc get llminferenceservice qwen3-coder-next-nvfp4 -n demo-models"],
              say=['"Three GPU servers: an 8× L40S node running a large coding model, and two nodes our AI team added for this demo, with 1× L40S and 4× A10G. GPUs are the scarcest resource we have."',
                   '"The node advertises its GPUs as a resource, <code>nvidia.com/gpu</code>: four on this one. Each model\'s pod asks for <code>nvidia.com/gpu: 1</code>, and the scheduler places it on a node with a free GPU. No one hand-assigns hardware."',
                   '"Five models: IBM Granite for everyday staff work, OpenAI\'s open-weight gpt-oss for agents, a Qwen coding model, and Granite Guardian for guardrails. All served with vLLM on OpenShift AI, from Red Hat\'s validated model images."'],
@@ -106,8 +107,8 @@ ACTS = [
     ]),
     dict(id="act2", title="Act 2 · Token management", minutes=12, steps=[
         dict(id="2a", cue="Landing page → Subscription tiers", title="Tiers", tab="A", minutes=2,
-             do=["Scroll the " + a(MAAS + "/#tiers", "landing page") + " to <b>Subscription tiers</b>.",
-                 "Click <b>Access control</b> (top right of the table): every cell flips from its token budget to what the gateway returns for that persona, ✔ 200 or ✘ 403, the same as " + c("./demo.sh matrix") + ". Click <b>Token budgets</b> to flip back. Direct link: " + a(MAAS + "/#access", "landing page, access view") + ".",
+             do=["Scroll the " + a(SITE + "/#tiers", "landing page") + " to <b>Subscription tiers</b>.",
+                 "Click <b>Access control</b> (top right of the table): every cell flips from its token budget to what the gateway returns for that persona, ✔ 200 or ✘ 403, the same as " + c("./demo.sh matrix") + ". Click <b>Token budgets</b> to flip back. Direct link: " + a(SITE + "/#access", "landing page, access view") + ".",
                  "Optional (tab C): " + a(f"{RHOAI}/maas/subscriptions/view/senate-demo-staff", "Settings → Subscriptions → senate-demo-staff") +
                  ", or the " + a(f"{CONSOLE}/k8s/ns/models-as-a-service/maas.opendatahub.io~v1alpha1~MaaSSubscription/senate-demo-staff/yaml", "YAML in the console") +
                  ": " + c("tokenRateLimits: limit: 5000, window: 1m") + " and " + c("tokenMetadata.costCenter") + "."],
@@ -238,7 +239,7 @@ ACTS = [
     ]),
     dict(id="close", title="Close", minutes=2, steps=[
         dict(id="takeaways", cue="Landing page", title="Four takeaways", tab="A", minutes=2,
-             do=["Back to the " + a(MAAS + "/", "landing page") + "."],
+             do=["Back to the " + a(SITE + "/", "landing page") + "."],
              say=["<b>Serve once, share safely.</b> One GPU pool, a model catalog, personal keys.",
                   "<b>Fair and accountable.</b> Per-tier model access and token budgets enforced at the gateway, with attribution for chargeback.",
                   "<b>Developers move fast inside the guardrails.</b> Llama Stack + MCP + RAG on the same platform.",
@@ -410,7 +411,7 @@ def build_labs():
   <rh-surface color-palette="darkest">
     <header class="masthead">
       <div class="container">
-        <nav class="nav" aria-label="Site"><a href="/">Overview</a><a href="/labs.html" aria-current="page">Labs</a></nav>
+        <nav class="nav" aria-label="Site"><a href="/">MaaS home</a><a href="/senate/">Overview</a><a href="/senate/labs" aria-current="page">Labs</a></nav>
         <p class="eyebrow">Red Hat OpenShift AI · Senate demo environment</p>
         <h1>Labs</h1>
         <p class="lede">Step-by-step guide to the demo: what to open, what to run and what you should see. About 42 minutes end to end, plus an optional chargeback lab. A yellow <b>Switch to…</b> box means change tab or login before that step.</p>
@@ -482,7 +483,7 @@ def build_notes():
     run = sum(x["minutes"] for x in ACTS if isinstance(x["minutes"], int) and not x.get("optional"))
     parts = [f"""<div class="cover"><h1>Senate demo · speaker notes</h1>
 <p>OpenShift AI: Models-as-a-Service, Token Management, and Agentic AI · ~{run} min + Q&amp;A</p>
-<p>Lab guide (second screen): <b>{MAAS}/labs.html</b></p>
+<p>Lab guide (second screen): <b>{SITE}/labs</b></p>
 <div class="story"><i>One governed platform where the AI team serves models once, every office gets fair, metered access with their own keys, and developers build tool-using agents on top, all on infrastructure the Senate controls.</i></div>
 <h3>Who is logged in where</h3><table class="logins">""" + "".join(f"<tr><td>Tab {t}</td><td>{w}</td><td>{who}</td></tr>" for t, w, u, who in TABS) +
         """<tr><td>Terminal</td><td>repo root</td><td>your admin <code>oc</code> login (re-run <code>oc login --web</code> the morning of: it expires daily). <code>demo.sh</code> signs in as personas itself.</td></tr></table>

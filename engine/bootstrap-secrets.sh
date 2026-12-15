@@ -21,15 +21,23 @@ mk()     { # ns name --from-literal... ; labels the secret
   echo "created $ns/$name"
 }
 
-# 1) Persona logins (htpasswd identity provider "@@PREFIX@@")
-if ! exists openshift-config @@PREFIX@@-htpasswd; then
-  f=$(mktemp); c=-c
-  for u in @@ID@@-staffer @@ID@@-developer @@ID@@-aicoe; do
-    p=$(rand 16); htpasswd $c -bB "$f" "$u" "$p" 2>/dev/null; c=; echo "$u $p" >> "$CREDS"
-  done
-  oc create secret generic @@PREFIX@@-htpasswd -n openshift-config --from-file=htpasswd="$f" --dry-run=client -o yaml \
-    | oc label --local -f - $LABEL -o yaml | oc apply -f - >/dev/null; rm -f "$f"; echo "created openshift-config/@@PREFIX@@-htpasswd"
+# 1) Persona logins: this pack's users in the shared htpasswd provider "@@LOGIN_PROVIDER@@" (one secret for every
+#    pack). Only missing users are added; a password already in .credentials is reused, other packs' lines stay.
+SEC=@@LOGIN_PROVIDER@@-htpasswd; f=$(mktemp); added=0
+exists openshift-config $SEC && oc get secret $SEC -n openshift-config -o jsonpath='{.data.htpasswd}' | base64 -d > "$f"
+for u in @@ID@@-@@BASIC_ROLE@@ @@ID@@-@@STANDARD_ROLE@@ @@ID@@-@@PREMIUM_ROLE@@; do
+  grep -q "^$u:" "$f" && continue
+  p=$(awk -v u="$u" '$1==u{print $2; exit}' "$CREDS"); [ -n "$p" ] || { p=$(rand 16); echo "$u $p" >> "$CREDS"; }
+  htpasswd -bB "$f" "$u" "$p" 2>/dev/null; added=$((added+1))
+done
+if [ $added -gt 0 ]; then
+  oc create secret generic $SEC -n openshift-config --from-file=htpasswd="$f" --dry-run=client -o yaml \
+    | oc label --local -f - app.kubernetes.io/part-of=@@PLATFORM@@ -o yaml | oc apply -f - >/dev/null
+  echo "openshift-config/$SEC: added $added @@ID@@ persona(s)"
 fi
+rm -f "$f"
+oc get oauth cluster -o json | jq -e '.spec.identityProviders[]? | select(.name=="@@LOGIN_PROVIDER@@")' >/dev/null \
+  || echo "NOTE: login provider @@LOGIN_PROVIDER@@ is not in oauth/cluster yet: see platform/05-identity/oauth-idp-patch.md" >&2
 
 # 2) MaaS API database (PostgreSQL in @@PLATFORM@@) + connection secret read by OpenShift AI
 if ! exists @@PLATFORM@@ maas-postgres; then
@@ -48,8 +56,8 @@ fi
 
 # 4) Platform MaaS key for Llama Stack (minted by the AI CoE persona, 90-day max; callers override per request)
 if ! exists @@PREFIX@@-agents maas-api-key; then
-  p=$(awk '$1=="@@ID@@-aicoe"{print $2}' "$CREDS"); kc=$(mktemp)
-  KUBECONFIG=$kc oc login "$API" -u @@ID@@-aicoe -p "$p" >/dev/null; t=$(KUBECONFIG=$kc oc whoami -t); rm -f "$kc"
+  p=$(awk '$1=="@@ID@@-@@PREMIUM_ROLE@@"{print $2}' "$CREDS"); kc=$(mktemp)
+  KUBECONFIG=$kc oc login "$API" -u @@ID@@-@@PREMIUM_ROLE@@ -p "$p" >/dev/null; t=$(KUBECONFIG=$kc oc whoami -t); rm -f "$kc"
   k=$(curl -s -X POST "$G/maas-api/v1/api-keys" -H "Authorization: Bearer $t" -H 'Content-Type: application/json' \
         -d '{"name":"@@PREFIX@@-llama-stack","expiresIn":"2160h"}' | jq -r .key)
   [ -n "$k" ] && [ "$k" != null ] || { echo "failed to mint MaaS key (is MaaS healthy?)" >&2; exit 1; }

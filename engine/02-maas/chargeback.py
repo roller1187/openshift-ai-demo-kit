@@ -26,7 +26,7 @@ ctx.check_hostname, ctx.verify_mode = False, ssl.CERT_NONE  # cluster's ingress 
 KEYS = ("cost_center", "subscription", "user", "limitador_namespace")
 
 
-def model_of(route):  # "@@PLATFORM@@-models/gpt-oss-20b-kserve-route" -> "gpt-oss-20b"
+def model_of(route):  # "@@MODELS_NS@@/gpt-oss-20b-kserve-route" -> "gpt-oss-20b"
     return route.split("/")[-1].removesuffix("-kserve-route")
 
 

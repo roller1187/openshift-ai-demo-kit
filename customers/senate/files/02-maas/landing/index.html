@@ -106,7 +106,7 @@
   <rh-surface color-palette="darkest">
     <header class="masthead">
       <div class="container">
-        <nav class="nav" aria-label="Site"><a href="/" aria-current="page">Overview</a><a href="/labs.html">Labs</a></nav>
+        <nav class="nav" aria-label="Site"><a href="/">MaaS home</a><a href="/senate/" aria-current="page">Overview</a><a href="/senate/labs">Labs</a></nav>
         <p class="eyebrow">Red Hat OpenShift AI · Senate demo environment</p>
         <h1>Models-as-a-Service</h1>
         <p class="lede">Governed, on-cluster generative AI. Models are served once on shared GPUs; every office gets personal API keys, the right models for its tier, and a fair token budget.</p>
@@ -146,11 +146,11 @@
             <tr><th scope="col">Model</th><th scope="col">Endpoint (append <code>/v1/chat/completions</code>)</th><th scope="col">Good for</th></tr>
           </thead>
           <tbody>
-            <tr><td>Granite 3.3 8B Instruct <rh-tag compact color="red">IBM Granite</rh-tag></td><td><code>/senate-demo-models/granite-3-3-8b-instruct</code></td><td>Drafting, summarization, Q&amp;A</td></tr>
-            <tr><td>Granite 4.0 H Tiny <rh-tag compact color="red">IBM Granite</rh-tag></td><td><code>/senate-demo-models/granite-4-0-h-tiny</code></td><td>Fast, efficient general tasks</td></tr>
-            <tr><td>gpt-oss 20B <rh-tag compact color="purple">Agents</rh-tag></td><td><code>/senate-demo-models/gpt-oss-20b</code></td><td>Reasoning and tool-calling agents</td></tr>
+            <tr><td>Granite 3.3 8B Instruct <rh-tag compact color="red">IBM Granite</rh-tag></td><td><code>/ai-demo-models/granite-3-3-8b-instruct</code></td><td>Drafting, summarization, Q&amp;A</td></tr>
+            <tr><td>Granite 4.0 H Tiny <rh-tag compact color="red">IBM Granite</rh-tag></td><td><code>/ai-demo-models/granite-4-0-h-tiny</code></td><td>Fast, efficient general tasks</td></tr>
+            <tr><td>gpt-oss 20B <rh-tag compact color="purple">Agents</rh-tag></td><td><code>/ai-demo-models/gpt-oss-20b</code></td><td>Reasoning and tool-calling agents</td></tr>
             <tr><td>Qwen3 Coder Next <rh-tag compact color="teal">Code</rh-tag></td><td><code>/demo-models/qwen3-coder-next-nvfp4</code></td><td>Code generation and review</td></tr>
-            <tr><td>Granite Guardian 3.2 5B <rh-tag compact color="orange">Guardrails</rh-tag></td><td><code>/senate-demo-models/granite-guardian-3-2-5b</code></td><td>Harm and risk detection</td></tr>
+            <tr><td>Granite Guardian 3.2 5B <rh-tag compact color="orange">Guardrails</rh-tag></td><td><code>/ai-demo-models/granite-guardian-3-2-5b</code></td><td>Harm and risk detection</td></tr>
           </tbody>
         </table>
       </rh-table>
@@ -192,7 +192,7 @@ curl -s https://maas.apps.aromerot.redhat-openshift.com/v1/models \
   -H "Authorization: Bearer $MAAS_API_KEY"
 
 # Chat
-curl -s https://maas.apps.aromerot.redhat-openshift.com/senate-demo-models/granite-3-3-8b-instruct/v1/chat/completions \
+curl -s https://maas.apps.aromerot.redhat-openshift.com/ai-demo-models/granite-3-3-8b-instruct/v1/chat/completions \
   -H "Authorization: Bearer $MAAS_API_KEY" -H "Content-Type: application/json" \
   -d '{"model":"granite-3-3-8b-instruct","messages":[{"role":"user","content":"What is a cloture vote?"}]}'</script>
           </rh-code-block>
@@ -203,7 +203,7 @@ curl -s https://maas.apps.aromerot.redhat-openshift.com/senate-demo-models/grani
             <script type="text/plain">from openai import OpenAI
 
 client = OpenAI(
-    base_url="https://maas.apps.aromerot.redhat-openshift.com/senate-demo-models/gpt-oss-20b/v1",
+    base_url="https://maas.apps.aromerot.redhat-openshift.com/ai-demo-models/gpt-oss-20b/v1",
     api_key=MAAS_API_KEY,
 )
 resp = client.chat.completions.create(

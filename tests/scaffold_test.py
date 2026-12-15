@@ -14,7 +14,8 @@ pack, out = os.path.join(KIT, "customers", CID), tempfile.mkdtemp()
 assert not os.path.exists(pack), f"customers/{CID} exists"
 errors = []
 try:
-    subprocess.run([sys.executable, os.path.join(KIT, "scaffold.py"), CID, "Scaffold Test"], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable, os.path.join(KIT, "scaffold.py"), CID, "Scaffold Test", "--roles", "reader,maker,boss"],
+                   check=True, stdout=subprocess.DEVNULL)
     import contextlib, io
     with contextlib.redirect_stdout(io.StringIO()):
         render.render(CID, out)
@@ -32,8 +33,17 @@ try:
         errors.append(f"workbench and notebook disagree on {env}")
     for p in need:
         f = os.path.join(out, p)
-        if os.path.exists(f) and re.search(r"senate-demo-(dev|agents|staff)|senate-(staffer|developer|aicoe|agent-lab|llama-stack)\b", open(f, errors="ignore").read()):
+        if os.path.exists(f) and re.search(r"senate-demo-(dev|agents|staff)|senate-(staffer|developer|aicoe|agent-lab|llama-stack)\b|/senate/", open(f, errors="ignore").read()):
             errors.append(f"{p} still names Senate resources")
+    # custom roles reach the engine (logins, groups) and the pack's own guides; landing paths use the new id
+    demo = open(os.path.join(out, "demo.sh")).read()
+    if f"{CID}-reader {CID}-maker {CID}-boss" not in demo or f"{CID}-demo-readers" not in demo:
+        errors.append("demo.sh doesn't use the --roles personas/groups")
+    flow = open(os.path.join(out, "presenter/flow.py")).read()
+    if f"{CID}-reader" not in flow or re.search(rf"{CID}-(staffer|developer|aicoe)\b", flow):
+        errors.append("flow.py personas weren't renamed to the --roles names")
+    if f'SITE = MAAS + "/{CID}"' not in flow or f'href="/{CID}/labs"' not in open(os.path.join(out, "02-maas/landing/index.html")).read():
+        errors.append("landing paths weren't renamed to /<id>/")
     if not os.path.exists(os.path.join(pack, "TODO.md")):
         errors.append("no TODO.md")
     print("\n".join(f"FAIL: {e}" for e in errors) if errors else "PASS: scaffolded pack renders with consistent names")

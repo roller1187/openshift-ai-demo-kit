@@ -1,19 +1,19 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: @@PLATFORM@@-models
+  name: @@MODELS_NS@@
   labels:
     app.kubernetes.io/part-of: @@PLATFORM@@
     maas.opendatahub.io/gateway-access: "true"
     opendatahub.io/dashboard: "true"
   annotations:
-    openshift.io/display-name: "@@PLATFORM_DISPLAY@@ - Models"
+    openshift.io/display-name: "@@MODELS_DISPLAY@@"
 ---
 apiVersion: serving.kserve.io/v1alpha1
 kind: LLMInferenceService
 metadata:
   name: gpt-oss-20b
-  namespace: @@PLATFORM@@-models
+  namespace: @@MODELS_NS@@
   labels: {app.kubernetes.io/part-of: @@PLATFORM@@}
   annotations:
     openshift.io/display-name: "gpt-oss 20B"
@@ -43,7 +43,7 @@ apiVersion: maas.opendatahub.io/v1alpha1
 kind: MaaSModelRef
 metadata:
   name: gpt-oss-20b
-  namespace: @@PLATFORM@@-models
+  namespace: @@MODELS_NS@@
   labels: {app.kubernetes.io/part-of: @@PLATFORM@@}
   annotations:
     openshift.io/display-name: "gpt-oss 20B"
@@ -55,7 +55,7 @@ apiVersion: serving.kserve.io/v1alpha1
 kind: LLMInferenceService
 metadata:
   name: granite-3-3-8b-instruct
-  namespace: @@PLATFORM@@-models
+  namespace: @@MODELS_NS@@
   labels: {app.kubernetes.io/part-of: @@PLATFORM@@}
   annotations:
     openshift.io/display-name: "Granite 3.3 8B Instruct"
@@ -85,7 +85,7 @@ apiVersion: maas.opendatahub.io/v1alpha1
 kind: MaaSModelRef
 metadata:
   name: granite-3-3-8b-instruct
-  namespace: @@PLATFORM@@-models
+  namespace: @@MODELS_NS@@
   labels: {app.kubernetes.io/part-of: @@PLATFORM@@}
   annotations:
     openshift.io/display-name: "Granite 3.3 8B Instruct"
@@ -97,7 +97,7 @@ apiVersion: serving.kserve.io/v1alpha1
 kind: LLMInferenceService
 metadata:
   name: granite-4-0-h-tiny
-  namespace: @@PLATFORM@@-models
+  namespace: @@MODELS_NS@@
   labels: {app.kubernetes.io/part-of: @@PLATFORM@@}
   annotations:
     openshift.io/display-name: "Granite 4.0 H Tiny"
@@ -127,7 +127,7 @@ apiVersion: maas.opendatahub.io/v1alpha1
 kind: MaaSModelRef
 metadata:
   name: granite-4-0-h-tiny
-  namespace: @@PLATFORM@@-models
+  namespace: @@MODELS_NS@@
   labels: {app.kubernetes.io/part-of: @@PLATFORM@@}
   annotations:
     openshift.io/display-name: "Granite 4.0 H Tiny"
@@ -139,7 +139,7 @@ apiVersion: serving.kserve.io/v1alpha1
 kind: LLMInferenceService
 metadata:
   name: granite-guardian-3-2-5b
-  namespace: @@PLATFORM@@-models
+  namespace: @@MODELS_NS@@
   labels: {app.kubernetes.io/part-of: @@PLATFORM@@}
   annotations:
     openshift.io/display-name: "Granite Guardian 3.2 5B"
@@ -169,7 +169,7 @@ apiVersion: maas.opendatahub.io/v1alpha1
 kind: MaaSModelRef
 metadata:
   name: granite-guardian-3-2-5b
-  namespace: @@PLATFORM@@-models
+  namespace: @@MODELS_NS@@
   labels: {app.kubernetes.io/part-of: @@PLATFORM@@}
   annotations:
     openshift.io/display-name: "Granite Guardian 3.2 5B"

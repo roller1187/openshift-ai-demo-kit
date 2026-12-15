@@ -17,6 +17,6 @@ endpoints:
     port: 443
     protocol: rest
     rules:
-      - allow: {method: POST, path: "/@@PLATFORM@@-models/gpt-oss-20b/v1/chat/completions"}
+      - allow: {method: POST, path: "/@@MODELS_NS@@/gpt-oss-20b/v1/chat/completions"}
     enforcement: enforce
 binaries: [/usr/bin/python3.12]
