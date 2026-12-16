@@ -38,6 +38,11 @@ def main():
         for p in ("index.html", "labs.html"):
             shutil.copy2(os.path.join(pages, p), os.path.join(out, "site", cid, p))
         packs.append(cid)
+    # world-readable regardless of the caller's umask: the image build runs as an unprivileged user
+    for root, dirs, files in os.walk(out):
+        for d in dirs: os.chmod(os.path.join(root, d), 0o755)
+        for f in files: os.chmod(os.path.join(root, f), 0o644)
+    os.chmod(out, 0o755)
     print(f"landing site -> {os.path.relpath(out, os.getcwd())}: / + " + ", ".join(f"/{c}/ /{c}/labs" for c in packs))
     print(f"build: oc start-build maas-landing -n {vals['PLATFORM']} --from-dir={os.path.relpath(out, os.getcwd())} --follow")
 

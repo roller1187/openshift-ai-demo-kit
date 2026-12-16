@@ -82,6 +82,25 @@
     rh-footer-universal { margin-block-start: var(--rh-space-4xl); }
     .nav { display: flex; gap: var(--rh-space-xl); margin-block-end: var(--rh-space-lg); }
     .nav a { color: var(--rh-color-text-primary); text-decoration: none; } .nav a[aria-current] { border-block-end: 2px solid var(--rh-color-brand-red); }
+      .glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--rh-space-lg); margin: 0; padding: 0; list-style: none; }
+    .glance li { border-inline-start: var(--rh-border-width-lg) solid var(--rh-color-brand-red); padding-inline-start: var(--rh-space-md); }
+    .glance b { display: block; font-family: var(--rh-font-family-heading); font-size: var(--rh-font-size-heading-md); font-weight: var(--rh-font-weight-heading-medium); }
+    .glance span { color: var(--rh-color-text-secondary); font-size: var(--rh-font-size-body-text-sm); }
+    .stack { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--rh-space-lg); }
+    @media (max-width: 900px) { .stack { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); } }
+    .stack a { display: block; height: 100%; box-sizing: border-box; padding: var(--rh-space-lg); border: var(--rh-border-width-sm) solid var(--rh-color-border-subtle); border-radius: var(--rh-border-radius-default); color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+    .stack a:hover, .stack a:focus-visible { border-color: var(--rh-color-brand-red); transform: translateY(-2px); }
+    .stack b { display: block; margin-block-end: var(--rh-space-xs); }
+    .stack span { color: var(--rh-color-text-secondary); font-size: var(--rh-font-size-body-text-sm); }
+    .stack .layer { float: right; font-size: var(--rh-font-size-body-text-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--rh-color-text-secondary); }
+    .resources { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--rh-space-2xl) var(--rh-space-xl); }
+    @media (max-width: 1100px) { .resources { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } }
+    .resources h3 { margin-block: 0 var(--rh-space-sm); font-size: var(--rh-font-size-heading-xs); }
+    .resources ul { margin: 0; padding: 0; list-style: none; }
+    .resources li { padding-block: var(--rh-space-xs); border-block-end: var(--rh-border-width-sm) solid var(--rh-color-border-subtle); }
+    .resources li .muted { display: block; font-size: var(--rh-font-size-body-text-sm); }
+    .muted { color: var(--rh-color-text-secondary); }
+    .section-lede { max-width: 70ch; margin-block: 0 var(--rh-space-xl); color: var(--rh-color-text-secondary); }
   </style>
 </head>
 <body>
@@ -89,19 +108,30 @@
   <rh-surface color-palette="darkest">
     <header class="masthead">
       <div class="container">
-        <nav class="nav" aria-label="Site"><a href="/" aria-current="page">Overview</a></nav>
+        <nav class="nav" aria-label="Site"><a href="/" aria-current="page">Overview</a><a href="#catalog">Models</a><a href="#quick-start">Quick start</a><a href="#resources">Resources</a></nav>
         <p class="eyebrow">Red Hat OpenShift AI · demo environment</p>
         <h1>Models-as-a-Service</h1>
-        <p class="lede">Governed, on-cluster generative AI. Models are served once on shared GPUs; every team gets personal API keys, the right models for its tier, and a fair token budget.</p>
+        <p class="lede">Governed, on-cluster generative AI. Models are served once on shared GPUs; every team gets personal API keys, the right models for its tier, a fair token budget, and a bill for what it used.</p>
         <div class="ctas">
           <rh-cta variant="primary"><a href="https://rh-ai.apps.aromerot.redhat-openshift.com">Open the OpenShift AI dashboard</a></rh-cta>
           <rh-cta><a href="#quick-start">Quick start</a></rh-cta>
+          <rh-cta variant="secondary"><a href="#resources">Learn more</a></rh-cta>
         </div>
       </div>
     </header>
   </rh-surface>
 
   <main class="container">
+
+    <section aria-label="Platform at a glance">
+      <ul class="glance">
+        <li><b>1 gateway</b><span>OpenAI-compatible endpoint for every model</span></li>
+        <li><b>Shared GPUs</b><span>each model served once, used by every team</span></li>
+        <li><b>Per-team tiers</b><span>which models, how many tokens per minute</span></li>
+        <li><b>Chargeback</b><span>every token metered per team and cost center</span></li>
+        <li><b>On-cluster</b><span>prompts and data never leave the platform</span></li>
+      </ul>
+    </section>
 
     <section aria-labelledby="how">
       <h2 id="how">How it works</h2>
@@ -118,6 +148,22 @@
           <h3 slot="header">3 · Build</h3>
           <p>Agents, MCP tools and RAG run on <strong>Llama Stack</strong> in your project. Prompts and data never leave the cluster.</p>
         </rh-card>
+      </div>
+    </section>
+
+    <section aria-labelledby="stack-h" id="stack">
+      <h2 id="stack-h">Under the hood</h2>
+      <p class="section-lede">Everything here is open source, supported by Red Hat as part of OpenShift AI.</p>
+      <div class="stack">
+        <a href="https://docs.vllm.ai/" target="_blank" rel="noopener"><span class="layer">Serving</span><b>vLLM</b><span>High-throughput inference engine running every model</span></a>
+        <a href="https://llm-d.ai/" target="_blank" rel="noopener"><span class="layer">Serving</span><b>llm-d</b><span>Distributed, Kubernetes-native LLM inference</span></a>
+        <a href="https://kserve.github.io/website/" target="_blank" rel="noopener"><span class="layer">Serving</span><b>KServe</b><span>Model serving on Kubernetes: LLMInferenceService</span></a>
+        <a href="https://docs.kuadrant.io/" target="_blank" rel="noopener"><span class="layer">Gateway</span><b>Kuadrant</b><span>API keys, access policies and token rate limits at the gateway</span></a>
+        <a href="https://opendatahub-io.github.io/models-as-a-service/" target="_blank" rel="noopener"><span class="layer">Gateway</span><b>Models-as-a-Service</b><span>Subscriptions, tiers, API keys and usage metering</span></a>
+        <a href="https://github.com/llamastack/llama-stack" target="_blank" rel="noopener"><span class="layer">Agents</span><b>Llama Stack</b><span>Agents, RAG and tool calling behind one API</span></a>
+        <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener"><span class="layer">Agents</span><b>Model Context Protocol</b><span>The standard way agents reach tools and data</span></a>
+        <a href="https://trustyai.org/" target="_blank" rel="noopener"><span class="layer">Trust</span><b>TrustyAI</b><span>Guardrails, evaluation and bias detection</span></a>
+        <a href="https://github.com/NVIDIA/OpenShell" target="_blank" rel="noopener"><span class="layer">Trust</span><b>OpenShell</b><span>Sandboxes that limit what an agent can reach</span></a>
       </div>
     </section>
 
@@ -184,6 +230,61 @@ print(resp.choices[0].message.content)</script>
         <h3 slot="header">Response codes</h3>
         <p><strong>401</strong> missing or invalid key · <strong>403</strong> model not in your tier · <strong>429</strong> tier token budget exhausted (resets every minute).</p>
       </rh-alert>
+    </section>
+    <section aria-labelledby="resources-h" id="resources">
+      <h2 id="resources-h">Resources</h2>
+      <p class="section-lede">Where to go next: try it yourself, read the docs, or dig into the open source projects.</p>
+      <div class="resources">
+        <div>
+          <h3>Try it yourself</h3>
+          <ul>
+            <li><a href="https://developers.redhat.com/developer-sandbox" target="_blank" rel="noopener">Developer Sandbox</a> <span class="muted">Free, no-install OpenShift and OpenShift AI</span></li>
+            <li><a href="https://developers.redhat.com/learn/openshift-ai" target="_blank" rel="noopener">OpenShift AI learning paths</a> <span class="muted">Guided, hands-on tutorials</span></li>
+            <li><a href="https://www.redhat.com/en/interactive-labs" target="_blank" rel="noopener">Interactive labs</a> <span class="muted">Browser-based labs, nothing to set up</span></li>
+            <li><a href="https://www.redhat.com/en/technologies/cloud-computing/openshift/try-it" target="_blank" rel="noopener">Try OpenShift</a> <span class="muted">Trials and hosted options</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Documentation</h3>
+          <ul>
+            <li><a href="https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed" target="_blank" rel="noopener">Red Hat OpenShift AI documentation</a></li>
+            <li><a href="https://opendatahub-io.github.io/models-as-a-service/" target="_blank" rel="noopener">Models-as-a-Service guide</a></li>
+            <li><a href="https://docs.vllm.ai/" target="_blank" rel="noopener">vLLM documentation</a></li>
+            <li><a href="https://docs.kuadrant.io/" target="_blank" rel="noopener">Kuadrant: API gateway policies</a></li>
+            <li><a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener">Model Context Protocol</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Models</h3>
+          <ul>
+            <li><a href="https://www.ibm.com/granite" target="_blank" rel="noopener">IBM Granite</a> <span class="muted">Open, enterprise-ready models</span></li>
+            <li><a href="https://huggingface.co/ibm-granite" target="_blank" rel="noopener">Granite on Hugging Face</a></li>
+            <li><a href="https://huggingface.co/RedHatAI" target="_blank" rel="noopener">Red Hat AI on Hugging Face</a> <span class="muted">Validated and optimized (quantized) models</span></li>
+            <li><a href="https://www.redhat.com/en/products/ai/inference-server" target="_blank" rel="noopener">Red Hat AI Inference Server</a> <span class="muted">vLLM, supported, on any infrastructure</span></li>
+            <li><a href="https://catalog.redhat.com/en/categories/ai" target="_blank" rel="noopener">Red Hat Ecosystem Catalog: AI</a> <span class="muted">Certified partner software</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Products and news</h3>
+          <ul>
+            <li><a href="https://www.redhat.com/en/products/ai" target="_blank" rel="noopener">Red Hat AI</a> <span class="muted">The portfolio at a glance</span></li>
+            <li><a href="https://www.redhat.com/en/products/ai/openshift-ai" target="_blank" rel="noopener">Red Hat OpenShift AI</a></li>
+            <li><a href="https://developers.redhat.com/products/red-hat-openshift-ai/overview" target="_blank" rel="noopener">OpenShift AI for developers</a></li>
+            <li><a href="https://www.redhat.com/en/blog/channel/artificial-intelligence" target="_blank" rel="noopener">Red Hat blog: AI</a></li>
+            <li><a href="https://access.redhat.com/products/red-hat-openshift-ai" target="_blank" rel="noopener">Customer Portal</a> <span class="muted">Support, life cycle and knowledge base</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Open source</h3>
+          <ul>
+            <li><a href="https://opendatahub.io/" target="_blank" rel="noopener">Open Data Hub</a> <span class="muted">The upstream community for OpenShift AI</span></li>
+            <li><a href="https://github.com/opendatahub-io/models-as-a-service" target="_blank" rel="noopener">models-as-a-service on GitHub</a></li>
+            <li><a href="https://github.com/vllm-project/vllm" target="_blank" rel="noopener">vLLM on GitHub</a></li>
+            <li><a href="https://llm-d.ai/" target="_blank" rel="noopener">llm-d</a></li>
+            <li><a href="https://github.com/llamastack/llama-stack" target="_blank" rel="noopener">Llama Stack on GitHub</a></li>
+          </ul>
+        </div>
+      </div>
     </section>
   </main>
 
