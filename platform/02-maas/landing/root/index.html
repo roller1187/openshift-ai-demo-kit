@@ -52,6 +52,7 @@
     import '@rhds/elements/rh-tabs/rh-tabs.js';
     import '@rhds/elements/rh-code-block/rh-code-block.js';
     import '@rhds/elements/rh-alert/rh-alert.js';
+    import '@rhds/elements/rh-icon/rh-icon.js';
     import '@rhds/elements/rh-footer/rh-footer-universal.js';
   </script>
 
@@ -101,6 +102,12 @@
     .resources li .muted { display: block; font-size: var(--rh-font-size-body-text-sm); }
     .muted { color: var(--rh-color-text-secondary); }
     .section-lede { max-width: 70ch; margin-block: 0 var(--rh-space-xl); color: var(--rh-color-text-secondary); }
+    .feature { display: grid; grid-template-columns: auto 1fr; gap: var(--rh-space-2xl); align-items: center; padding: var(--rh-space-2xl); margin-block-end: var(--rh-space-3xl); border: var(--rh-border-width-sm) solid var(--rh-color-border-subtle); border-radius: var(--rh-border-radius-default); }
+    .feature .badge { width: 128px; height: 128px; border-radius: 50%; background: var(--rh-color-gray-95, #151515); display: grid; place-items: center; }
+    .feature rh-icon { --rh-icon-size: 72px; color: var(--rh-color-brand-red); }
+    .feature h3 { margin: 0 0 var(--rh-space-sm); font-size: var(--rh-font-size-heading-sm); }
+    .feature p { margin: 0 0 var(--rh-space-lg); max-width: 70ch; }
+    @media (max-width: 640px) { .feature { grid-template-columns: 1fr; justify-items: start; } }
   </style>
 </head>
 <body>
@@ -234,6 +241,15 @@ print(resp.choices[0].message.content)</script>
     <section aria-labelledby="resources-h" id="resources">
       <h2 id="resources-h">Resources</h2>
       <p class="section-lede">Where to go next: try it yourself, read the docs, or dig into the open source projects.</p>
+      <div class="feature">
+        <div class="badge" aria-hidden="true"><rh-icon set="standard" icon="brain"></rh-icon></div>
+        <div>
+          <h3>Develop, train, and serve AI/ML models</h3>
+          <p>Try Red Hat OpenShift AI for free in the Developer Sandbox: Jupyter, PyTorch and TensorFlow, model serving and data science pipelines, all in one UI. No installation, no credit card: Launch opens the Developer Sandbox catalog, then choose <strong>OpenShift AI → Try it</strong>.
+            <a href="https://www.redhat.com/en/products/ai/openshift-ai" target="_blank" rel="noopener">Learn more about Red Hat OpenShift AI</a>.</p>
+          <rh-cta variant="secondary"><a href="https://developers.redhat.com/content-gateway/link/3883487" target="_blank" rel="noopener">Launch the Developer Sandbox</a></rh-cta>
+        </div>
+      </div>
       <div class="resources">
         <div>
           <h3>Try it yourself</h3>

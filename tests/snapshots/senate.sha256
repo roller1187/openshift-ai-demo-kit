@@ -30,7 +30,7 @@ df20fca75bf9870f60b4db8f3a9f46e8bc58cc62dc4dfe1827475ba5dda52ddb - 02-maas/landi
 09a5ec451209a4364e2fca788d579fa1d02205ab5119550768659543f5981aec - 02-maas/landing/nginx-mjs.conf
 f32a939f3ceaafc021d9fd33f32a74cfce465e62c19f7923992fdd8a4addcf9e - 02-maas/landing/package.json
 3d476a5af0397b8e1be81062faedf72114641f547f24eb2bfe16fd071bc8c5bf - 02-maas/landing/prerender.mjs
-1349ed8e522ec3bdcb6136c6ebc455d657b293477633a022a253d915a5e23564 - 02-maas/landing/root/index.html
+de1255f43a64cc88d67830c040c65d1479316392383f566c02371ce6488da1f1 - 02-maas/landing/root/index.html
 7a30ced3efcd25a8fbf204c9bdbfa813ba233d6ba8ffa743a1ce6ea2adf311ac - 02-maas/rate-card.tsv
 87efdc9629983f926b29fd238cd5c862d6aad0bfe43c5c80ab93c19e62fa98d7 - 03-agents/00-namespaces.yaml
 6b7d9b155b336039584ce079d9114246520a4d3b738b59504e61de1473f4e341 - 03-agents/05-llama-stack-postgres.yaml
