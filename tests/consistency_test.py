@@ -5,6 +5,7 @@
   profile doesn't use: after changing roles, guides and notebooks would point at a login that doesn't exist
 - models: every "/<ns>-models/" or "-n <ns>-models" a pack file names is the platform's MODELS_NS (or Qwen3's demo-models)
 - landing: pack pages live at /<id>/ and /<id>/labs; the old singleton /labs.html is gone
+- priority: PRIORITY is one digit and no two packs share it (MaaS refuses subscriptions with a shared priority)
 - the shared landing site assembles (./kit.sh landing)
 """
 import contextlib, io, os, re, sys, tempfile, shutil
@@ -16,11 +17,19 @@ import render, landing  # noqa: E402
 plat = render.load_env(os.path.join(KIT, "platform.env"))
 OK_MODELS = {plat["MODELS_NS"], "demo-models"}
 errors = []
+slots = {}
 for cid in sorted(os.listdir(os.path.join(KIT, "customers"))):
     prof_path = os.path.join(KIT, "customers", cid, "profile.env")
     if not os.path.isfile(prof_path):
         continue
     prof = render.load_env(prof_path)
+    pr = prof.get("PRIORITY", "")
+    if not re.fullmatch(r"\d", pr):
+        errors.append(f"{cid}: PRIORITY must be one digit, got {pr!r}")
+    elif pr in slots:
+        errors.append(f"{cid}: PRIORITY={pr} is already used by {slots[pr]}")
+    else:
+        slots[pr] = cid
     roles = {prof[k] for k in ("BASIC_ROLE", "STANDARD_ROLE", "PREMIUM_ROLE")}
     stale = {"staffer", "developer", "aicoe"} - roles
     files = os.path.join(KIT, "customers", cid, "files")

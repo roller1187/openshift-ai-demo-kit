@@ -65,7 +65,7 @@ metadata:
 spec:
   owner:
     groups: [{name: @@PREFIX@@-@@BASIC_GROUP@@}]
-  priority: 10
+  priority: 1@@PRIORITY@@
   modelRefs:
   - name: granite-3-3-8b-instruct
     namespace: @@MODELS_NS@@
@@ -83,7 +83,7 @@ metadata:
 spec:
   owner:
     groups: [{name: @@PREFIX@@-@@STANDARD_GROUP@@}]
-  priority: 20
+  priority: 2@@PRIORITY@@
   modelRefs:
   - name: granite-3-3-8b-instruct
     namespace: @@MODELS_NS@@
@@ -113,7 +113,7 @@ metadata:
 spec:
   owner:
     groups: [{name: @@PREFIX@@-@@PREMIUM_GROUP@@}]
-  priority: 30
+  priority: 3@@PRIORITY@@
   modelRefs:
   - name: granite-3-3-8b-instruct
     namespace: @@MODELS_NS@@

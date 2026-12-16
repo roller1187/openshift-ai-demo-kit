@@ -57,6 +57,7 @@ Persona credentials live in `customers/<id>/.credentials` (gitignored, never com
 | `@@DISPLAY@@` | profile.env | `Senate` | Display names in the dashboard |
 | `@@ORG@@` | profile.env | `us-senate-demo` | MaaS `organizationId` (chargeback) |
 | `@@SANDBOX_QUESTION@@` | profile.env | senate.gov question | Default question for `demo.sh sandbox` |
+| `@@PRIORITY@@` | profile.env | `0` | MaaS subscription priority slot: tiers get `1<d>`, `2<d>`, `3<d>`. Unique per pack (MaaS rejects a shared priority); scaffold picks the next free one |
 | `@@BURST_PROMPT@@` | profile.env | "how a bill becomes law" | Prompt `demo.sh burst` repeats |
 | `@@{BASIC,STANDARD,PREMIUM}_ROLE@@` | profile.env | `staffer`, `developer`, `aicoe` | Persona logins `<id>-<role>`, one per tier |
 | `@@{BASIC,STANDARD,PREMIUM}_GROUP@@` | profile.env | `staff`, `developers`, `aicoe` | Group and subscription `<prefix>-<group>` (the basic group also names the `<prefix>-<group>` project) |
@@ -110,10 +111,9 @@ models, GPUs, login provider and landing site.
 - **Login provider:** one HTPasswd provider, `demo-users` (`platform/05-identity/oauth-idp-patch.md`). Each pack's
   `bootstrap-secrets.sh` adds only its own users to `demo-users-htpasswd`; personas stay per pack (a shared
   persona would see every pack's projects and get keys bound to another pack's tier).
-- **Dashboard MCP catalog** (`gen-ai-aa-mcp-servers` in `redhat-ods-applications`): `./demo.sh register-mcp` uses
-  server-side apply with a per-pack field manager, so each pack owns only its own entry (`<id>-data`), and
-  `unregister-mcp` removes only that entry. Never `oc apply -f` the registry file client-side or delete the
-  ConfigMap: a client-side apply from one pack can drop another pack's entry.
+- **Dashboard MCP catalog** (`gen-ai-aa-mcp-servers` in `redhat-ods-applications`): `./demo.sh register-mcp` merge-patches
+  only its own entry (`<id>-data`), and `unregister-mcp` removes only that entry. Never `oc apply` the registry
+  file (client-side or `--server-side`) or delete the ConfigMap: either can drop another pack's entry.
 
 `demo.sh reset` only touches its own pack's namespaces, personas, API keys and tiers (subscription and access-policy
 names carry the pack's prefix).

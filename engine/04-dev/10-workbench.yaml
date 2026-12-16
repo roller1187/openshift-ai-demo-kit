@@ -34,6 +34,12 @@ spec:
   template:
     spec:
       enableServiceLinks: false
+      # CPU workbench: keep it off the GPU nodes (they have no taint, so the scheduler would otherwise use them).
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions: [{key: nvidia.com/gpu.present, operator: DoesNotExist}]
       containers:
       - name: @@ID@@-agent-lab
         image: image-registry.openshift-image-registry.svc:5000/redhat-ods-applications/s2i-generic-data-science-notebook:3.4

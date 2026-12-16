@@ -61,6 +61,15 @@ def main():
     if os.path.exists(dst):
         sys.exit(f"customers/{cid} already exists")
     idu, prefix = cid.upper(), f"{cid}-demo"
+    used = set()
+    for c in os.listdir(os.path.join(KIT, "customers")):
+        pe = os.path.join(KIT, "customers", c, "profile.env")
+        if os.path.exists(pe):
+            used |= set(re.findall(r"(?m)^PRIORITY=(\d)$", open(pe).read()))
+    free = [d for d in "0123456789" if d not in used]
+    if not free:
+        sys.exit("all ten MaaS priority slots (PRIORITY=0..9) are taken by existing packs")
+    priority = free[0]
     src = os.path.join(KIT, "customers", SRC_ID, "files")
     left = {}
     for root, _, files in os.walk(src):
@@ -88,6 +97,8 @@ DISPLAY={display}
 ORG={prefix}
 # Default question for `demo.sh sandbox`. TODO: one allowed site of theirs + google.com (blocked).
 SANDBOX_QUESTION=Fetch https://www.example.gov and https://www.google.com and tell me in two sentences what you could read from each.
+# MaaS subscription priority slot (one digit, unique per pack on the cluster): tiers get 1<d>, 2<d>, 3<d>.
+PRIORITY={priority}
 # Personas, one per tier. Login name <ID>-<ROLE>; OpenShift group and MaaS subscription <PREFIX>-<GROUP>.
 # TIER = subscription display name; COST_CENTER = chargeback label; WHO = who the persona stands for. TODO: the story.
 BASIC_ROLE={roles[0]}

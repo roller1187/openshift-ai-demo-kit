@@ -212,9 +212,14 @@ for kind in ("vector_stores", "files"):
     THANOS=$(oc get route thanos-querier -n openshift-monitoring -o jsonpath='{.spec.host}') TOKEN=$(oc whoami -t) \
       RATES="$DIR/02-maas/rate-card.tsv" CSV=/tmp/@@ID@@-chargeback.csv python3 "$DIR/02-maas/chargeback.py" "${2:-1h}" ;;
   register-mcp)
-    # The catalog (gen-ai-aa-mcp-servers) is one ConfigMap shared by every pack on the cluster. Server-side apply
-    # with a per-pack field manager owns only this pack's key; a plain `oc apply` could delete other packs' entries.
-    oc apply --server-side --force-conflicts --field-manager=@@PREFIX@@ -f "$DIR/03-agents/30-mcp-dashboard-registry.yaml"
+    # The catalog (gen-ai-aa-mcp-servers) is one ConfigMap shared by every pack on the cluster. A merge patch adds or
+    # updates only this pack's key. Don't use `oc apply` here, not even --server-side: kubectl hands entries written by
+    # an earlier client-side apply to the new field manager and then drops the ones missing from this file.
+    f="$DIR/03-agents/30-mcp-dashboard-registry.yaml"
+    if oc get configmap gen-ai-aa-mcp-servers -n redhat-ods-applications >/dev/null 2>&1; then
+      oc patch configmap gen-ai-aa-mcp-servers -n redhat-ods-applications --type merge \
+        -p "$(oc create -f "$f" --dry-run=client -o json | jq -c '{data:.data}')"
+    else oc create -f "$f"; fi
     echo "catalog entries: $(oc get configmap gen-ai-aa-mcp-servers -n redhat-ods-applications -o jsonpath='{.data}' | jq -r 'keys | join(", ")')" ;;
   unregister-mcp)
     if oc get configmap gen-ai-aa-mcp-servers -n redhat-ods-applications -o jsonpath='{.data}' | jq -e 'has("@@ID@@-data")' >/dev/null; then
