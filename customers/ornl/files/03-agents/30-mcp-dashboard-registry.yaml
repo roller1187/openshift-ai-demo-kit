@@ -1,0 +1,22 @@
+# Registers the ornl-data MCP server in OpenShift AI's MCP catalog: Gen AI studio -> AI asset endpoints ->
+# MCP servers, and the Playground's MCP tools. The dashboard doesn't discover MCP servers; the platform team
+# curates this list.
+#
+# The catalog is ONE ConfigMap shared by every customer pack on the cluster, so this file holds only this
+# pack's entry and no labels. Apply it with server-side apply (each pack owns only its own key):
+#   ./demo.sh register-mcp      (oc apply --server-side --field-manager=ornl-demo -f this file)
+# Remove only this entry:
+#   ./demo.sh unregister-mcp
+# Never `oc apply -f` it client-side or `oc delete` the ConfigMap: that can drop other packs' entries.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gen-ai-aa-mcp-servers
+  namespace: redhat-ods-applications
+data:
+  ornl-data: |
+    {
+      "url": "http://mcp-ornl-data.ornl-demo-agents.svc.cluster.local:8000/mcp",
+      "transport": "streamable-http",
+      "description": "Public nuclear and research data: IAEA nuclide half-lives, decay modes and radiation (LiveChart of Nuclides) and DOE research reports from OSTI.gov."
+    }
