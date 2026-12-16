@@ -128,14 +128,20 @@ code("""
 AGENT_MODEL = "maas-gpt-oss-20b/gpt-oss-20b"
 ORNL_TOOLS = [{"type": "mcp", "server_label": "ornl", "server_url": ORNL_MCP_URL, "require_approval": "never"}]
 INSTRUCTIONS = ("You are an isotope research assistant for Oak Ridge National Laboratory staff. "
-                "Use the ornl tools for any nuclear data (half-lives, decay, radiation, isotopes) and for ORNL or DOE publications. "
+                "Use file_search for anything about the content of the uploaded documents. "
+                "Use the ornl tools for nuclear data (half-lives, decay, radiation, isotopes) and to find ORNL or DOE publications. "
                 "Only state facts that appear in tool results; if a detail is not in the results, say it is not available. "
-                "Be concise, use bullet points, and cite only the exact 'source' URLs returned by the tools.")
+                "Be concise, use bullet points, and cite only the exact 'source' URLs returned by the tools, written as plain URLs. "
+                "Never write tool names or markup such as <|...|> or 【】 in the answer.")
 
 def ask(question, previous_response_id=None, tools=ORNL_TOOLS, model=AGENT_MODEL):
-    r = agent_client.responses.create(model=model, instructions=INSTRUCTIONS, input=question,
-                                      tools=tools, previous_response_id=previous_response_id,
-                                      max_output_tokens=2000)
+    for attempt in (1, 2):  # small models occasionally end a tool-heavy turn without any text; retry once
+        r = agent_client.responses.create(model=model, instructions=INSTRUCTIONS, input=question,
+                                          tools=tools, previous_response_id=previous_response_id,
+                                          max_output_tokens=2000)
+        if r.output_text.strip() or attempt == 2:
+            break
+        print("(empty answer from the model, asking again)")
     for item in r.output:
         if item.type == "mcp_call":
             print(f"🔧 {item.name}({item.arguments})")
@@ -174,7 +180,8 @@ code("""
 import io
 from pypdf import PdfReader
 pdf = httpx.get("https://www.osti.gov/servlets/purl/17430479", follow_redirects=True, timeout=60).content
-paper = "\\n".join(page.extract_text() or "" for page in PdfReader(io.BytesIO(pdf)).pages)
+paper = ("Source: https://www.osti.gov/biblio/17430479 (OSTI ID 17430479)\\n\\n"
+         + "\\n".join(page.extract_text() or "" for page in PdfReader(io.BytesIO(pdf)).pages))
 print(f"{len(paper.split())} words")
 f = agent_client.files.create(file=("cf252-production-atr-hfir.txt", io.BytesIO(paper.encode())), purpose="assistants")
 vs = agent_client.vector_stores.create(
@@ -187,7 +194,7 @@ print("vector store:", vs.id, "| file:", f.id)
 
 code("""
 RAG_TOOLS = ORNL_TOOLS + [{"type": "file_search", "vector_store_ids": [vs.id]}]
-r4 = ask("Using the ORNL paper on californium-252 production, why does HFIR matter for the californium-252 supply, "
+r4 = ask("Search the uploaded paper on californium-252 production: why does HFIR matter for the californium-252 supply, "
          "and what did the authors find about producing it at ATR? Then give the current half-life from IAEA "
          "and the paper's OSTI link.", tools=RAG_TOOLS)
 """)

@@ -278,8 +278,8 @@ Edit `ornl-demo-researchers` in the console and set `limit: 20000`. Wait 60 s, r
 
 ### 3d. Section 4, "RAG" (3 min)
 - **Vector store cell:** downloads the public ORNL paper *Estimating Californium-252 Production at ATR and HFIR Using ORIGEN* (Grace Power and William (B.J.) Marshall, 2026; OSTI 17430479, https://www.osti.gov/biblio/17430479) into a **vector store** that Llama Stack manages (embeddings run on-cluster, CPU).
-- **`r4 = ask(...)`:** *"Using the ORNL paper on californium-252 production, why does HFIR matter for the californium-252 supply, and what did the authors find about producing it at ATR? Then give the current half-life from IAEA and the paper's OSTI link."*
-  **Expected:** `📄 file_search` calls over the paper **plus** `🔧 get_nuclide`, then an answer that HFIR is the only reactor in the Western world producing recoverable amounts of Cf-252, what the authors found about ATR, the IAEA half-life (2.647 years) and the OSTI link, with citations.
+- **`r4 = ask(...)`:** *"Search the uploaded paper on californium-252 production: why does HFIR matter for the californium-252 supply, and what did the authors find about producing it at ATR? Then give the current half-life from IAEA and the paper's OSTI link."*
+  **Expected:** `📄 file_search` calls over the paper **plus** `🔧 get_nuclide`, then an answer that HFIR is the only reactor in the Western world producing recoverable amounts of Cf-252, that ATR can produce it but only about half as fast as HFIR for the same target or irradiation time, the IAEA half-life (2.647 years) and the OSTI link, with citations.
   **Say:** "Document knowledge *and* live systems in one answer: the paper says why HFIR matters, the IAEA tool gives the current half-life, OSTI gives the link. That's our headline question answered, with sources. Swap the paper for your program's procedures, internal reports or instrument documentation, and the documents never leave this cluster."
 
 ### 3e. (Optional) Sandboxed agent: enforceable boundaries — 4 min
