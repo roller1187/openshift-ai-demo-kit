@@ -24,7 +24,7 @@ e01024fde1199d68ac0f8b523593ebc920ad807e65e2fc519c0f07cea2cdebd0 - 02-maas/60-ma
 bf06e917e08809a6a7be79f75bada5f00e226b850400b0531ebc58c2e58a81f5 - 02-maas/65-landing-route.yaml
 2c2bf33acbd75bfeddb72854cc4c782640764f64519ce3210635c295b32ef93b - 02-maas/backup/qwen3-coder-next-nvfp4.llmisvc.before.yaml
 c6445e1be27813bee1da0380b796ec9768617ba862b891eea9d98ac0795ee41a - 02-maas/chargeback.py
-6d79ba0737723d36ffd8e3e76184e67a573b597ac863052fafcd983c76db77ad - 02-maas/landing/Containerfile
+de9771f80eb9adf73cb8f37895d8185d3d341144859c17281a4f12084cb4fb9f - 02-maas/landing/Containerfile
 28b202f42b362b7fdd427664f4552e6dd8d8792cf13ab0e139cd234448ff883a - 02-maas/landing/index.html
 df20fca75bf9870f60b4db8f3a9f46e8bc58cc62dc4dfe1827475ba5dda52ddb - 02-maas/landing/labs.html
 09a5ec451209a4364e2fca788d579fa1d02205ab5119550768659543f5981aec - 02-maas/landing/nginx-mjs.conf

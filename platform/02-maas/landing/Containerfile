@@ -14,6 +14,10 @@ COPY --chown=1001:0 site/ site/
 RUN set -e; for f in $(find site -name index.html); do node prerender.mjs "$f" "$f"; done
 
 FROM registry.access.redhat.com/ubi9/nginx-124:latest
+# nginx defaults to one worker per CPU; on a 192-vCPU node that's OOMKilled at the 128Mi limit. A static site needs 2.
+USER 0
+RUN sed -i 's/^worker_processes .*/worker_processes 2;/' /etc/nginx/nginx.conf && grep -q '^worker_processes 2;' /etc/nginx/nginx.conf
+USER 1001
 COPY nginx-mjs.conf /opt/app-root/etc/nginx.default.d/mjs.conf
 # only the runtime packages the page needs
 COPY --from=deps /opt/app-root/src/node_modules/@rhds        /opt/app-root/src/_landing/m/@rhds
