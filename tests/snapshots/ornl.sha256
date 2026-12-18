@@ -2,7 +2,7 @@ e8d72d5295b5d3342348b83698b461fb5d41dbef13c02e27b9174ee30174e7f0 - 00-cluster/10
 62f3eeef644ccced093da556941f4b8fbf21c6f10d3296ae9c1d319db99a6538 - 00-cluster/20-rhcl-operator.yaml
 3dde769f799156c5c9fb1496fb5dd566e1f14a4ca8ac0a0c7424934aca0cfab5 - 00-cluster/30-kuadrant.yaml
 328284be61995251b1a01c0bf08dd6cf940c16f7cee545847a0bc843447bbeff - 00-cluster/40-maas-gateway.yaml
-89ec8432598bf52103200a39c2af3bf51787bbf24d6953c7fa72546af93444f3 - 00-cluster/50-dsc-llamastack-patch.md
+60c05a079a6592b1ea0cb937d08a66d2625594523d9beef2537ee10421540cd7 - 00-cluster/50-dsc-llamastack-patch.md
 b42a236e734bf1e177d7624f34f1c9f1febf2ab8b0f3cb043c1effd3eaadd714 x 00-cluster/60-authorino-tls.sh
 97058e09f98ca63a99d9398b914abb5d6fa22a8c93d0c3b91a75c7f8dca875da - 00-cluster/70-opentelemetry-operator.yaml
 944c7318736c58e6c398f0780cdb4b162a206f9213356e52382455dfe756e830 - 00-cluster/75-maas-observability.md
