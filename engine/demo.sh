@@ -76,7 +76,9 @@ case "${1:-}" in
       r=$(oc get llminferenceservice "$m" -n "$ns" -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null)
       [ "$r" = True ] && ok "$m" || bad "$m (Ready=$r)"; done
     echo "Platform:"
-    [ "$(oc get datasciencecluster default-dsc -o jsonpath='{.status.conditions[?(@.type=="ModelsAsServiceReady")].status}')" = True ] && ok "MaaS ready" || bad "MaaS not ready"
+    # RHOAI 3.4 calls the condition ModelsAsServiceReady; 3.5 renamed it ModelsAsAServiceReady
+    oc get datasciencecluster default-dsc -o json | jq -e '[.status.conditions[] | select(.type=="ModelsAsServiceReady" or .type=="ModelsAsAServiceReady") | .status] | index("True")' >/dev/null \
+      && ok "MaaS ready" || bad "MaaS not ready"
     [ "$(curl -s -o /dev/null -w %{http_code} $G/maas-api/health)" = 200 ] && ok "MaaS gateway https://maas.apps…" || bad "MaaS gateway unreachable"
     for s in maas-subscription:@@PREFIX@@-@@BASIC_GROUP@@ maas-subscription:@@PREFIX@@-@@STANDARD_GROUP@@ maas-subscription:@@PREFIX@@-@@PREMIUM_GROUP@@; do n=${s#*:}
       ph=$(oc get maassubscription "$n" -n models-as-a-service -o jsonpath='{.status.phase}'); [ "$ph" = Active ] && ok "subscription $n" || bad "subscription $n ($ph)"; done
